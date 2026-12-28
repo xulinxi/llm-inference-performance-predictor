@@ -1,0 +1,217 @@
+arm,server_args,run_id,pass_id,timestamp,model_file,shape_id,prompt_tokens,output_tokens,concurrency,position_in_run,prev_batch_tokens,latency_ms,ttft_ms,pre_prompt_ms,other_pcore_pct_during,other_cpu_pct_during,run_footprint_mb
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280628.597,Llama-3.2-1B-Instruct-Q8_0.gguf,32,22,80,8,1,,501.4,57.45,2.25,0.7,4.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280629.102,Llama-3.2-1B-Instruct-Q8_0.gguf,34,93,17,2,2,816,102.36,35.54,2.76,0.8,4.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280629.205,Llama-3.2-1B-Instruct-Q8_0.gguf,20,86,87,1,3,220,352.25,20.85,0.97,0.7,4.3,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280629.558,Llama-3.2-1B-Instruct-Q8_0.gguf,27,837,38,1,4,173,278.56,137.64,1.08,0.7,4.1,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280629.837,Llama-3.2-1B-Instruct-Q8_0.gguf,12,110,11,4,5,875,119.89,74.58,3.56,0.7,4.1,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280629.957,Llama-3.2-1B-Instruct-Q8_0.gguf,7,647,226,2,6,484,1217.26,210.43,2.05,0.5,5.0,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280631.175,Llama-3.2-1B-Instruct-Q8_0.gguf,22,1647,46,2,7,1746,869.15,523.24,4.18,0.6,5.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280632.048,Llama-3.2-1B-Instruct-Q8_0.gguf,28,1852,14,4,8,3386,1559.58,997.83,9.31,0.3,4.9,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280633.618,Llama-3.2-1B-Instruct-Q8_0.gguf,3,1439,41,4,9,7464,1313.95,845.79,14.44,1.6,4.4,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280634.938,Llama-3.2-1B-Instruct-Q8_0.gguf,8,155,148,1,10,5920,610.5,44.37,14.5,1.7,3.9,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280635.549,Llama-3.2-1B-Instruct-Q8_0.gguf,5,723,310,4,11,303,2056.49,421.78,2.2,1.6,4.2,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280637.609,Llama-3.2-1B-Instruct-Q8_0.gguf,15,2877,12,2,12,4132,1247.8,1004.87,8.21,0.3,2.6,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280638.861,Llama-3.2-1B-Instruct-Q8_0.gguf,16,44,16,8,13,5778,164.78,81.93,17.24,0.3,2.6,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280639.027,Llama-3.2-1B-Instruct-Q8_0.gguf,33,32,53,4,14,480,272.15,29.16,2.36,0.3,2.6,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280639.3,Llama-3.2-1B-Instruct-Q8_0.gguf,30,612,23,1,15,340,192.66,110.17,1.63,0.3,2.6,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280639.493,Llama-3.2-1B-Instruct-Q8_0.gguf,11,19,112,4,16,635,568.54,26.3,2.44,0.4,2.7,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280640.062,Llama-3.2-1B-Instruct-Q8_0.gguf,21,334,174,1,17,524,728.41,59.74,1.92,0.5,2.6,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280640.791,Llama-3.2-1B-Instruct-Q8_0.gguf,1,18,66,8,18,508,407.1,36.95,2.58,0.5,3.0,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280641.199,Llama-3.2-1B-Instruct-Q8_0.gguf,26,45,383,8,19,672,2245.28,64.22,3.0,0.6,3.3,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280643.446,Llama-3.2-1B-Instruct-Q8_0.gguf,23,55,21,2,20,3424,121.54,33.13,7.17,0.5,3.4,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280643.568,Llama-3.2-1B-Instruct-Q8_0.gguf,14,209,260,1,21,152,1051.85,40.19,1.03,0.4,2.8,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280644.62,Llama-3.2-1B-Instruct-Q8_0.gguf,17,250,76,4,22,469,545.19,170.92,2.44,0.3,2.8,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280645.166,Llama-3.2-1B-Instruct-Q8_0.gguf,4,257,197,1,23,1304,812.27,54.06,3.09,0.3,3.0,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280645.978,Llama-3.2-1B-Instruct-Q8_0.gguf,29,60,36,2,24,454,180.81,27.17,1.8,0.3,3.1,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280646.159,Llama-3.2-1B-Instruct-Q8_0.gguf,35,471,9,8,25,192,668.16,478.47,2.62,0.3,3.3,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280646.832,Llama-3.2-1B-Instruct-Q8_0.gguf,24,2424,119,8,26,3840,4238.62,2079.82,10.27,0.4,2.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280651.101,Llama-3.2-1B-Instruct-Q8_0.gguf,18,380,211,2,27,20344,1099.02,156.88,36.21,0.4,2.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280652.201,Llama-3.2-1B-Instruct-Q8_0.gguf,13,71,30,4,28,1182,184.63,53.64,5.34,0.5,2.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280652.386,Llama-3.2-1B-Instruct-Q8_0.gguf,0,171,10,8,29,404,263.65,213.65,4.02,0.5,2.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280652.651,Llama-3.2-1B-Instruct-Q8_0.gguf,31,136,328,1,30,1448,1292.08,31.63,3.73,0.5,2.7,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280653.943,Llama-3.2-1B-Instruct-Q8_0.gguf,19,37,11,8,31,464,108.99,54.34,3.15,0.5,2.7,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280654.053,Llama-3.2-1B-Instruct-Q8_0.gguf,6,418,57,1,32,384,282.74,72.84,1.81,0.6,3.1,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280654.337,Llama-3.2-1B-Instruct-Q8_0.gguf,9,1081,132,2,33,475,962.46,348.47,2.41,0.5,3.3,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280655.302,Llama-3.2-1B-Instruct-Q8_0.gguf,2,2285,24,4,34,2426,1691.51,1176.87,6.23,0.2,3.2,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280657.004,Llama-3.2-1B-Instruct-Q8_0.gguf,25,26,106,2,35,9236,497.38,37.09,20.62,0.3,3.5,3845.0
+default,-t 2,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280657.501,Llama-3.2-1B-Instruct-Q8_0.gguf,10,1207,28,8,36,264,1759.95,1037.63,3.47,0.4,3.0,3845.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280731.443,smollm2-1.7b-instruct-q4_k_m.gguf,32,22,80,8,1,,606.01,80.34,3.03,0.2,3.9,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280732.053,smollm2-1.7b-instruct-q4_k_m.gguf,34,93,17,2,2,816,146.38,64.92,9.08,0.2,3.8,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280732.199,smollm2-1.7b-instruct-q4_k_m.gguf,20,86,87,1,3,220,376.34,36.07,2.84,0.2,3.7,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280732.576,smollm2-1.7b-instruct-q4_k_m.gguf,27,837,38,1,4,173,387.35,240.2,2.46,0.4,4.0,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280732.964,smollm2-1.7b-instruct-q4_k_m.gguf,12,110,11,4,5,875,190.95,132.63,9.91,0.6,4.6,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280733.156,smollm2-1.7b-instruct-q4_k_m.gguf,7,647,226,2,6,484,1706.4,364.45,5.69,0.8,4.2,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280734.864,smollm2-1.7b-instruct-q4_k_m.gguf,22,1647,46,2,7,1746,1282.25,794.1,17.11,0.5,3.5,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280736.151,smollm2-1.7b-instruct-q4_k_m.gguf,28,1852,14,4,8,3386,2408.19,1529.09,35.15,0.4,2.6,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280738.573,smollm2-1.7b-instruct-q4_k_m.gguf,3,1439,41,4,9,7464,2178.21,1432.74,83.18,0.4,2.4,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280740.76,smollm2-1.7b-instruct-q4_k_m.gguf,8,155,148,1,10,5920,696.17,120.05,62.8,0.3,2.4,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280741.457,smollm2-1.7b-instruct-q4_k_m.gguf,5,723,310,4,11,303,3132.21,738.83,6.6,0.3,2.4,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280744.595,smollm2-1.7b-instruct-q4_k_m.gguf,15,2877,12,2,12,4132,1980.77,1614.14,44.22,0.4,2.3,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280746.581,smollm2-1.7b-instruct-q4_k_m.gguf,16,44,16,8,13,5778,263.52,168.36,62.43,0.4,2.3,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280746.845,smollm2-1.7b-instruct-q4_k_m.gguf,33,32,53,4,14,480,356.68,49.85,8.66,0.4,2.3,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280747.203,smollm2-1.7b-instruct-q4_k_m.gguf,30,612,23,1,15,340,285.74,194.23,7.72,0.4,2.3,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280747.489,smollm2-1.7b-instruct-q4_k_m.gguf,11,19,112,4,16,635,716.55,49.15,11.26,2.4,4.2,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280748.206,smollm2-1.7b-instruct-q4_k_m.gguf,21,334,174,1,17,524,810.27,108.25,8.43,3.2,4.9,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280749.017,smollm2-1.7b-instruct-q4_k_m.gguf,1,18,66,8,18,508,491.6,63.52,9.11,3.0,4.7,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280749.51,smollm2-1.7b-instruct-q4_k_m.gguf,26,45,383,8,19,672,2837.13,117.62,10.95,0.7,3.8,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280752.348,smollm2-1.7b-instruct-q4_k_m.gguf,23,55,21,2,20,3424,187.88,79.15,37.14,0.8,3.8,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280752.537,smollm2-1.7b-instruct-q4_k_m.gguf,14,209,260,1,21,152,1084.77,67.43,3.4,0.6,5.7,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280753.622,smollm2-1.7b-instruct-q4_k_m.gguf,17,250,76,4,22,469,772.51,293.84,8.34,0.6,6.5,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280754.395,smollm2-1.7b-instruct-q4_k_m.gguf,4,257,197,1,23,1304,888.39,98.69,16.47,0.6,5.9,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280755.284,smollm2-1.7b-instruct-q4_k_m.gguf,29,60,36,2,24,454,240.34,49.93,7.88,0.5,7.5,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280755.525,smollm2-1.7b-instruct-q4_k_m.gguf,35,471,9,8,25,192,1186.92,865.28,6.02,0.5,4.4,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280756.718,smollm2-1.7b-instruct-q4_k_m.gguf,24,2424,119,8,26,3840,8092.19,3947.84,45.02,0.5,3.0,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280764.854,smollm2-1.7b-instruct-q4_k_m.gguf,18,380,211,2,27,20344,1695.23,433.01,207.72,0.5,2.9,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280766.55,smollm2-1.7b-instruct-q4_k_m.gguf,13,71,30,4,28,1182,272.06,95.34,8.95,0.5,2.9,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280766.823,smollm2-1.7b-instruct-q4_k_m.gguf,0,171,10,8,29,404,484.03,413.52,5.26,0.5,2.8,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280767.308,smollm2-1.7b-instruct-q4_k_m.gguf,31,136,328,1,30,1448,1389.66,71.55,20.39,0.4,2.7,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280768.698,smollm2-1.7b-instruct-q4_k_m.gguf,19,37,11,8,31,464,157.24,91.64,3.6,0.4,2.7,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280768.857,smollm2-1.7b-instruct-q4_k_m.gguf,6,418,57,1,32,384,363.61,134.52,6.25,0.4,2.6,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280769.221,smollm2-1.7b-instruct-q4_k_m.gguf,9,1081,132,2,33,475,1582.72,695.08,10.13,0.2,2.4,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280770.807,smollm2-1.7b-instruct-q4_k_m.gguf,2,2285,24,4,34,2426,3343.77,2348.18,20.6,0.5,2.4,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280774.164,smollm2-1.7b-instruct-q4_k_m.gguf,25,26,106,2,35,9236,770.99,201.21,166.01,0.9,2.8,19456.0
+default,-t 2,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280774.935,smollm2-1.7b-instruct-q4_k_m.gguf,10,1207,28,8,36,264,3375.14,1997.35,6.07,1.2,4.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280662.965,Llama-3.2-1B-Instruct-Q8_0.gguf,32,22,80,8,1,,521.0,57.05,1.95,0.3,3.4,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280663.489,Llama-3.2-1B-Instruct-Q8_0.gguf,34,93,17,2,2,816,100.59,33.77,0.97,0.3,3.4,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280663.59,Llama-3.2-1B-Instruct-Q8_0.gguf,20,86,87,1,3,220,351.89,20.43,0.53,0.3,3.5,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280663.943,Llama-3.2-1B-Instruct-Q8_0.gguf,27,837,38,1,4,173,277.66,137.57,0.96,0.3,3.5,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280664.221,Llama-3.2-1B-Instruct-Q8_0.gguf,12,110,11,4,5,875,121.65,74.17,3.28,0.6,3.8,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280664.343,Llama-3.2-1B-Instruct-Q8_0.gguf,7,647,226,2,6,484,1221.36,206.67,1.19,0.7,3.8,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280665.565,Llama-3.2-1B-Instruct-Q8_0.gguf,22,1647,46,2,7,1746,755.03,444.66,3.81,0.8,3.6,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280666.324,Llama-3.2-1B-Instruct-Q8_0.gguf,28,1852,14,4,8,3386,1324.31,840.54,10.09,1.5,3.8,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280667.658,Llama-3.2-1B-Instruct-Q8_0.gguf,3,1439,41,4,9,7464,1172.19,744.67,13.56,1.2,3.2,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280668.836,Llama-3.2-1B-Instruct-Q8_0.gguf,8,155,148,1,10,5920,591.82,32.38,3.9,1.4,4.0,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280669.428,Llama-3.2-1B-Instruct-Q8_0.gguf,5,723,310,4,11,303,2001.47,409.76,9.63,0.3,9.0,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280671.433,Llama-3.2-1B-Instruct-Q8_0.gguf,15,2877,12,2,12,4132,1060.12,853.8,4.79,0.2,9.9,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280672.497,Llama-3.2-1B-Instruct-Q8_0.gguf,16,44,16,8,13,5778,156.6,74.91,18.18,0.3,9.5,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280672.655,Llama-3.2-1B-Instruct-Q8_0.gguf,33,32,53,4,14,480,263.4,25.77,1.12,0.3,9.0,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280672.919,Llama-3.2-1B-Instruct-Q8_0.gguf,30,612,23,1,15,340,184.69,103.92,0.64,0.2,8.7,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280673.104,Llama-3.2-1B-Instruct-Q8_0.gguf,11,19,112,4,16,635,562.65,25.33,2.44,0.2,8.0,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280673.668,Llama-3.2-1B-Instruct-Q8_0.gguf,21,334,174,1,17,524,724.2,57.1,0.79,0.3,7.2,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280674.392,Llama-3.2-1B-Instruct-Q8_0.gguf,1,18,66,8,18,508,409.55,37.08,3.05,0.3,2.4,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280674.803,Llama-3.2-1B-Instruct-Q8_0.gguf,26,45,383,8,19,672,2232.48,63.77,2.44,0.4,2.4,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280677.037,Llama-3.2-1B-Instruct-Q8_0.gguf,23,55,21,2,20,3424,115.48,27.0,2.08,0.4,2.4,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280677.152,Llama-3.2-1B-Instruct-Q8_0.gguf,14,209,260,1,21,152,1034.07,38.32,0.69,0.4,2.7,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280678.187,Llama-3.2-1B-Instruct-Q8_0.gguf,17,250,76,4,22,469,524.72,158.9,3.44,0.4,2.6,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280678.712,Llama-3.2-1B-Instruct-Q8_0.gguf,4,257,197,1,23,1304,804.93,49.35,1.24,0.4,2.6,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280679.518,Llama-3.2-1B-Instruct-Q8_0.gguf,29,60,36,2,24,454,182.97,27.73,2.48,0.4,2.6,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280679.701,Llama-3.2-1B-Instruct-Q8_0.gguf,35,471,9,8,25,192,646.5,465.67,6.31,0.3,2.6,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280680.352,Llama-3.2-1B-Instruct-Q8_0.gguf,24,2424,119,8,26,3840,4265.03,2099.44,9.18,0.2,2.0,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280684.645,Llama-3.2-1B-Instruct-Q8_0.gguf,18,380,211,2,27,20344,1069.96,130.13,9.46,0.2,2.1,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280685.715,Llama-3.2-1B-Instruct-Q8_0.gguf,13,71,30,4,28,1182,191.01,60.85,12.44,0.2,2.1,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280685.907,Llama-3.2-1B-Instruct-Q8_0.gguf,0,171,10,8,29,404,281.31,232.07,19.74,0.2,2.1,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280686.19,Llama-3.2-1B-Instruct-Q8_0.gguf,31,136,328,1,30,1448,1294.5,28.73,0.87,0.2,2.2,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280687.484,Llama-3.2-1B-Instruct-Q8_0.gguf,19,37,11,8,31,464,110.08,55.27,4.17,0.2,2.3,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280687.596,Llama-3.2-1B-Instruct-Q8_0.gguf,6,418,57,1,32,384,282.41,71.64,0.61,0.2,2.6,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280687.878,Llama-3.2-1B-Instruct-Q8_0.gguf,9,1081,132,2,33,475,969.92,354.65,2.15,0.2,2.6,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280688.852,Llama-3.2-1B-Instruct-Q8_0.gguf,2,2285,24,4,34,2426,1762.43,1226.87,6.49,0.2,2.0,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280690.624,Llama-3.2-1B-Instruct-Q8_0.gguf,25,26,106,2,35,9236,490.88,27.48,10.97,0.2,2.3,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280691.116,Llama-3.2-1B-Instruct-Q8_0.gguf,10,1207,28,8,36,264,1852.08,1091.87,10.44,0.2,2.1,3852.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280782.476,smollm2-1.7b-instruct-q4_k_m.gguf,32,22,80,8,1,,598.07,76.44,3.18,0.5,3.8,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280783.077,smollm2-1.7b-instruct-q4_k_m.gguf,34,93,17,2,2,816,139.94,58.48,2.78,0.5,3.7,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280783.217,smollm2-1.7b-instruct-q4_k_m.gguf,20,86,87,1,3,220,375.64,34.75,1.56,0.5,3.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280783.593,smollm2-1.7b-instruct-q4_k_m.gguf,27,837,38,1,4,173,400.74,240.31,2.34,0.4,3.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280783.994,smollm2-1.7b-instruct-q4_k_m.gguf,12,110,11,4,5,875,193.81,135.27,12.83,0.4,3.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280784.189,smollm2-1.7b-instruct-q4_k_m.gguf,7,647,226,2,6,484,1700.27,362.85,2.98,0.4,2.8,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280785.89,smollm2-1.7b-instruct-q4_k_m.gguf,22,1647,46,2,7,1746,1295.49,803.9,17.9,0.3,2.2,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280787.189,smollm2-1.7b-instruct-q4_k_m.gguf,28,1852,14,4,8,3386,2433.61,1545.51,34.85,0.3,2.3,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280789.636,smollm2-1.7b-instruct-q4_k_m.gguf,3,1439,41,4,9,7464,2191.52,1442.51,83.49,0.3,2.4,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280791.836,smollm2-1.7b-instruct-q4_k_m.gguf,8,155,148,1,10,5920,637.0,61.44,14.91,0.3,2.5,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280792.473,smollm2-1.7b-instruct-q4_k_m.gguf,5,723,310,4,11,303,3177.32,786.11,46.5,0.4,2.7,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280795.655,smollm2-1.7b-instruct-q4_k_m.gguf,15,2877,12,2,12,4132,1977.85,1612.56,23.42,0.4,2.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280797.637,smollm2-1.7b-instruct-q4_k_m.gguf,16,44,16,8,13,5778,285.84,190.17,79.88,0.4,2.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280797.924,smollm2-1.7b-instruct-q4_k_m.gguf,33,32,53,4,14,480,350.92,44.33,3.22,0.4,2.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280798.276,smollm2-1.7b-instruct-q4_k_m.gguf,30,612,23,1,15,340,283.72,191.76,2.13,0.4,2.8,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280798.56,smollm2-1.7b-instruct-q4_k_m.gguf,11,19,112,4,16,635,728.75,49.11,11.29,0.5,2.8,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280799.289,smollm2-1.7b-instruct-q4_k_m.gguf,21,334,174,1,17,524,788.22,102.15,1.98,1.5,3.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280800.078,smollm2-1.7b-instruct-q4_k_m.gguf,1,18,66,8,18,508,497.13,67.2,12.8,1.4,3.5,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280800.576,smollm2-1.7b-instruct-q4_k_m.gguf,26,45,383,8,19,672,2884.8,115.87,7.85,0.8,4.2,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280803.462,smollm2-1.7b-instruct-q4_k_m.gguf,23,55,21,2,20,3424,168.88,53.63,9.06,0.7,4.3,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280803.631,smollm2-1.7b-instruct-q4_k_m.gguf,14,209,260,1,21,152,1145.95,70.68,1.21,0.6,3.8,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280804.777,smollm2-1.7b-instruct-q4_k_m.gguf,17,250,76,4,22,469,848.14,322.23,14.77,0.6,3.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280805.626,smollm2-1.7b-instruct-q4_k_m.gguf,4,257,197,1,23,1304,916.73,98.23,3.73,0.3,2.7,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280806.543,smollm2-1.7b-instruct-q4_k_m.gguf,29,60,36,2,24,454,257.95,53.66,8.96,0.4,2.7,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280806.801,smollm2-1.7b-instruct-q4_k_m.gguf,35,471,9,8,25,192,1404.82,1024.48,26.52,0.3,2.7,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280808.212,smollm2-1.7b-instruct-q4_k_m.gguf,24,2424,119,8,26,3840,8760.96,4386.72,42.65,1.2,3.6,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280817.019,smollm2-1.7b-instruct-q4_k_m.gguf,18,380,211,2,27,20344,1668.49,301.22,48.77,1.0,3.5,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280818.688,smollm2-1.7b-instruct-q4_k_m.gguf,13,71,30,4,28,1182,348.76,161.04,53.82,1.0,3.4,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280819.037,smollm2-1.7b-instruct-q4_k_m.gguf,0,171,10,8,29,404,618.39,544.33,103.85,1.0,3.4,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280819.657,smollm2-1.7b-instruct-q4_k_m.gguf,31,136,328,1,30,1448,1397.97,60.19,3.28,0.5,4.3,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280821.055,smollm2-1.7b-instruct-q4_k_m.gguf,19,37,11,8,31,464,182.93,114.91,19.07,0.5,4.3,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280821.239,smollm2-1.7b-instruct-q4_k_m.gguf,6,418,57,1,32,384,383.93,144.26,1.09,0.5,4.2,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280821.623,smollm2-1.7b-instruct-q4_k_m.gguf,9,1081,132,2,33,475,1741.18,786.82,7.62,0.5,4.3,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280823.368,smollm2-1.7b-instruct-q4_k_m.gguf,2,2285,24,4,34,2426,3655.44,2582.12,16.36,0.3,2.5,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280827.037,smollm2-1.7b-instruct-q4_k_m.gguf,25,26,106,2,35,9236,661.31,55.23,28.09,0.3,2.4,19456.0
+--no-cache-idle-slots,-t 2 --no-cache-idle-slots,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280827.698,smollm2-1.7b-instruct-q4_k_m.gguf,10,1207,28,8,36,264,3765.75,2255.98,51.1,0.3,2.6,19456.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280696.641,Llama-3.2-1B-Instruct-Q8_0.gguf,32,22,80,8,1,,606.75,75.34,1.59,0.3,5.0,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280697.256,Llama-3.2-1B-Instruct-Q8_0.gguf,34,93,17,2,2,816,100.31,33.35,0.49,0.3,5.0,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280697.357,Llama-3.2-1B-Instruct-Q8_0.gguf,20,86,87,1,3,220,344.41,19.83,0.37,0.3,5.1,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280697.701,Llama-3.2-1B-Instruct-Q8_0.gguf,27,837,38,1,4,173,279.05,137.03,0.57,0.3,4.9,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280697.981,Llama-3.2-1B-Instruct-Q8_0.gguf,12,110,11,4,5,875,128.92,69.6,0.7,0.3,4.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280698.111,Llama-3.2-1B-Instruct-Q8_0.gguf,7,647,226,2,6,484,1231.69,162.74,0.53,0.3,4.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280699.346,Llama-3.2-1B-Instruct-Q8_0.gguf,22,1647,46,2,7,1746,747.47,441.76,0.75,0.4,2.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280700.097,Llama-3.2-1B-Instruct-Q8_0.gguf,28,1852,14,4,8,3386,1320.78,833.23,1.17,0.5,2.9,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280701.427,Llama-3.2-1B-Instruct-Q8_0.gguf,3,1439,41,4,9,7464,1159.65,674.0,1.0,0.6,3.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280702.596,Llama-3.2-1B-Instruct-Q8_0.gguf,8,155,148,1,10,5920,591.37,28.66,0.43,0.5,3.1,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280703.187,Llama-3.2-1B-Instruct-Q8_0.gguf,5,723,310,4,11,303,2021.18,377.25,0.81,0.3,2.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280705.214,Llama-3.2-1B-Instruct-Q8_0.gguf,15,2877,12,2,12,4132,1087.89,874.72,0.94,0.2,2.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280706.306,Llama-3.2-1B-Instruct-Q8_0.gguf,16,44,16,8,13,5778,179.25,79.9,0.96,0.2,2.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280706.489,Llama-3.2-1B-Instruct-Q8_0.gguf,33,32,53,4,14,480,287.35,29.86,0.7,0.2,2.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280706.778,Llama-3.2-1B-Instruct-Q8_0.gguf,30,612,23,1,15,340,184.38,103.59,0.52,0.2,2.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280706.963,Llama-3.2-1B-Instruct-Q8_0.gguf,11,19,112,4,16,635,569.4,28.56,0.62,0.6,3.1,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280707.534,Llama-3.2-1B-Instruct-Q8_0.gguf,21,334,174,1,17,524,724.82,56.32,0.46,0.9,3.5,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280708.259,Llama-3.2-1B-Instruct-Q8_0.gguf,1,18,66,8,18,508,428.88,52.53,0.87,0.8,3.3,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280708.691,Llama-3.2-1B-Instruct-Q8_0.gguf,26,45,383,8,19,672,2469.88,77.69,0.62,0.3,3.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280711.164,Llama-3.2-1B-Instruct-Q8_0.gguf,23,55,21,2,20,3424,113.53,25.11,0.45,0.3,2.9,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280711.278,Llama-3.2-1B-Instruct-Q8_0.gguf,14,209,260,1,21,152,1039.37,37.97,0.43,0.2,2.8,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280712.318,Llama-3.2-1B-Instruct-Q8_0.gguf,17,250,76,4,22,469,527.91,135.29,0.68,0.2,2.7,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280712.848,Llama-3.2-1B-Instruct-Q8_0.gguf,4,257,197,1,23,1304,792.94,48.32,0.43,0.7,3.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280713.641,Llama-3.2-1B-Instruct-Q8_0.gguf,29,60,36,2,24,454,190.32,26.31,0.54,0.7,3.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280713.834,Llama-3.2-1B-Instruct-Q8_0.gguf,35,471,9,8,25,192,660.5,444.38,1.21,1.0,3.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280714.5,Llama-3.2-1B-Instruct-Q8_0.gguf,24,2424,119,8,26,3840,4391.8,2370.4,0.98,0.3,4.6,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280718.919,Llama-3.2-1B-Instruct-Q8_0.gguf,18,380,211,2,27,20344,1063.43,122.75,0.57,0.3,4.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280719.982,Llama-3.2-1B-Instruct-Q8_0.gguf,13,71,30,4,28,1182,192.22,52.14,0.63,0.3,4.2,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280720.177,Llama-3.2-1B-Instruct-Q8_0.gguf,0,171,10,8,29,404,286.92,209.35,0.87,0.3,4.1,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280720.466,Llama-3.2-1B-Instruct-Q8_0.gguf,31,136,328,1,30,1448,1290.38,28.29,0.38,0.3,3.9,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280721.757,Llama-3.2-1B-Instruct-Q8_0.gguf,19,37,11,8,31,464,128.22,59.2,0.67,0.4,3.9,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280721.888,Llama-3.2-1B-Instruct-Q8_0.gguf,6,418,57,1,32,384,281.79,71.43,0.46,0.5,2.9,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280722.17,Llama-3.2-1B-Instruct-Q8_0.gguf,9,1081,132,2,33,475,977.52,359.54,0.78,0.5,2.9,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280723.151,Llama-3.2-1B-Instruct-Q8_0.gguf,2,2285,24,4,34,2426,1788.71,1244.93,1.24,0.1,2.5,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280724.95,Llama-3.2-1B-Instruct-Q8_0.gguf,25,26,106,2,35,9236,482.06,17.34,0.53,0.2,2.5,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-Llama-3.2-1B-Instruct-Q8_0.gguf,1,1798280725.433,Llama-3.2-1B-Instruct-Q8_0.gguf,10,1207,28,8,36,264,1931.39,1203.39,1.15,0.3,2.4,1330.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280835.501,smollm2-1.7b-instruct-q4_k_m.gguf,32,22,80,8,1,,658.08,90.15,1.09,0.3,3.6,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280836.166,smollm2-1.7b-instruct-q4_k_m.gguf,34,93,17,2,2,816,138.53,56.54,0.47,0.5,3.8,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280836.305,smollm2-1.7b-instruct-q4_k_m.gguf,20,86,87,1,3,220,372.63,33.51,0.42,0.5,3.7,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280836.678,smollm2-1.7b-instruct-q4_k_m.gguf,27,837,38,1,4,173,398.35,239.1,0.55,0.5,4.0,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280837.077,smollm2-1.7b-instruct-q4_k_m.gguf,12,110,11,4,5,875,200.45,117.87,0.7,0.5,4.0,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280837.279,smollm2-1.7b-instruct-q4_k_m.gguf,7,647,226,2,6,484,1695.94,359.04,0.6,0.8,4.4,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280838.976,smollm2-1.7b-instruct-q4_k_m.gguf,22,1647,46,2,7,1746,1252.21,769.47,0.8,2.3,6.6,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280840.232,smollm2-1.7b-instruct-q4_k_m.gguf,28,1852,14,4,8,3386,2429.44,1509.08,0.95,1.8,5.7,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280842.674,smollm2-1.7b-instruct-q4_k_m.gguf,3,1439,41,4,9,7464,2349.97,1517.8,1.56,0.3,3.2,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280845.033,smollm2-1.7b-instruct-q4_k_m.gguf,8,155,148,1,10,5920,643.39,51.74,0.44,0.4,3.3,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280845.676,smollm2-1.7b-instruct-q4_k_m.gguf,5,723,310,4,11,303,3445.57,850.96,0.82,0.4,2.7,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280849.127,smollm2-1.7b-instruct-q4_k_m.gguf,15,2877,12,2,12,4132,2462.48,2018.57,0.94,0.3,2.5,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280851.594,smollm2-1.7b-instruct-q4_k_m.gguf,16,44,16,8,13,5778,254.14,123.18,0.67,0.3,2.5,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280851.851,smollm2-1.7b-instruct-q4_k_m.gguf,33,32,53,4,14,480,420.99,64.57,0.46,0.2,2.2,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280852.275,smollm2-1.7b-instruct-q4_k_m.gguf,30,612,23,1,15,340,303.26,206.42,0.49,0.2,2.2,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280852.578,smollm2-1.7b-instruct-q4_k_m.gguf,11,19,112,4,16,635,761.99,43.09,0.68,0.2,2.2,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280853.341,smollm2-1.7b-instruct-q4_k_m.gguf,21,334,174,1,17,524,839.43,110.27,0.42,0.2,2.3,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280854.181,smollm2-1.7b-instruct-q4_k_m.gguf,1,18,66,8,18,508,536.66,69.14,0.93,0.2,2.4,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280854.719,smollm2-1.7b-instruct-q4_k_m.gguf,26,45,383,8,19,672,3169.46,143.84,0.78,0.2,2.6,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280857.893,smollm2-1.7b-instruct-q4_k_m.gguf,23,55,21,2,20,3424,180.67,51.8,0.46,0.2,2.6,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280858.074,smollm2-1.7b-instruct-q4_k_m.gguf,14,209,260,1,21,152,1118.46,80.03,0.43,1.8,4.1,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280859.193,smollm2-1.7b-instruct-q4_k_m.gguf,17,250,76,4,22,469,981.57,299.77,0.66,3.1,4.9,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280860.18,smollm2-1.7b-instruct-q4_k_m.gguf,4,257,197,1,23,1304,1040.82,121.77,0.49,5.8,7.3,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280861.221,smollm2-1.7b-instruct-q4_k_m.gguf,29,60,36,2,24,454,296.07,50.15,0.38,5.3,6.8,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280861.52,smollm2-1.7b-instruct-q4_k_m.gguf,35,471,9,8,25,192,1561.15,1072.55,0.82,3.0,4.4,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280863.09,smollm2-1.7b-instruct-q4_k_m.gguf,24,2424,119,8,26,3840,9116.33,5159.63,1.73,0.7,3.0,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280872.248,smollm2-1.7b-instruct-q4_k_m.gguf,18,380,211,2,27,20344,1841.71,297.26,0.59,0.6,2.9,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280874.09,smollm2-1.7b-instruct-q4_k_m.gguf,13,71,30,4,28,1182,322.98,106.17,0.79,0.6,3.0,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280874.416,smollm2-1.7b-instruct-q4_k_m.gguf,0,171,10,8,29,404,592.75,458.28,0.98,0.6,2.9,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280875.011,smollm2-1.7b-instruct-q4_k_m.gguf,31,136,328,1,30,1448,1456.25,62.14,0.62,0.3,2.6,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280876.468,smollm2-1.7b-instruct-q4_k_m.gguf,19,37,11,8,31,464,209.23,123.0,0.74,0.3,2.6,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280876.679,smollm2-1.7b-instruct-q4_k_m.gguf,6,418,57,1,32,384,408.13,154.74,0.44,0.3,2.5,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280877.088,smollm2-1.7b-instruct-q4_k_m.gguf,9,1081,132,2,33,475,1850.35,856.26,0.68,0.3,2.3,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280878.941,smollm2-1.7b-instruct-q4_k_m.gguf,2,2285,24,4,34,2426,3862.61,2750.27,1.04,0.8,4.1,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280882.817,smollm2-1.7b-instruct-q4_k_m.gguf,25,26,106,2,35,9236,652.72,29.1,0.47,0.8,3.9,6407.0
+--cache-ram 0,-t 2 --cache-ram 0,p1-smollm2-1.7b-instruct-q4_k_m.gguf,1,1798280883.47,smollm2-1.7b-instruct-q4_k_m.gguf,10,1207,28,8,36,264,3898.89,2271.74,1.32,1.1,3.1,6407.0

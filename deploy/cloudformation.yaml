@@ -1,0 +1,139 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  LLM inference performance predictor: a FastAPI service packaged as a container
+  image, running on AWS Lambda behind a public Lambda function URL.
+  Deployed in two steps by deploy/deploy.sh: first only the ECR repository
+  (ImageUri empty), then, once an image has been pushed, the service itself.
+
+Parameters:
+  ServiceName:
+    Type: String
+    Default: llm-perf-predictor
+    Description: Name used for the ECR repository, the Lambda function and its log group.
+  ImageUri:
+    Type: String
+    Default: ""
+    Description: Container image to run (repository URI with tag). Empty creates the repository only.
+  MemorySize:
+    Type: Number
+    Default: 1024
+    Description: Lambda memory in MB. CPU share grows with memory, which shortens cold starts.
+  Timeout:
+    Type: Number
+    Default: 30
+    Description: Lambda timeout in seconds.
+  MaxConcurrency:
+    Type: Number
+    Default: -1
+    Description: >
+      Upper limit for concurrent executions of the function, which caps what the public URL can cost.
+      -1 sets no limit.  AWS only accepts a limit that leaves 100 unreserved executions in the account,
+      so accounts with a small quota have to keep -1.
+
+Conditions:
+  DeployService: !Not [!Equals [!Ref ImageUri, ""]]
+  LimitConcurrency: !Not [!Equals [!Ref MaxConcurrency, -1]]
+
+Resources:
+  Repository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Ref ServiceName
+      EmptyOnDelete: true            # deleting the stack also deletes the images
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {
+            "rules": [
+              {
+                "rulePriority": 1,
+                "description": "Keep only the three most recent images",
+                "selection": {"tagStatus": "any", "countType": "imageCountMoreThan", "countNumber": 3},
+                "action": {"type": "expire"}
+              }
+            ]
+          }
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: DeployService
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${ServiceName}
+      RetentionInDays: 14
+
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Condition: DeployService
+    Properties:
+      RoleName: !Sub ${ServiceName}-lambda-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: write-own-logs      # the function can write its logs and nothing else
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub ${LogGroup.Arn}
+
+  Function:
+    Type: AWS::Lambda::Function
+    Condition: DeployService
+    Properties:
+      FunctionName: !Ref ServiceName
+      Description: Predicts LLM inference latency (FastAPI behind the AWS Lambda Web Adapter).
+      PackageType: Image
+      Code:
+        ImageUri: !Ref ImageUri
+      Architectures:
+        - arm64
+      MemorySize: !Ref MemorySize
+      Timeout: !Ref Timeout
+      Role: !GetAtt FunctionRole.Arn
+      ReservedConcurrentExecutions: !If [LimitConcurrency, !Ref MaxConcurrency, !Ref "AWS::NoValue"]
+      LoggingConfig:
+        LogGroup: !Ref LogGroup
+
+  FunctionUrl:
+    Type: AWS::Lambda::Url
+    Condition: DeployService
+    Properties:
+      TargetFunctionArn: !GetAtt Function.Arn
+      AuthType: NONE                 # public endpoint, needed for peer review
+
+  # A public function URL needs two statements in the function's resource policy.
+  PublicUrlPermission:
+    Type: AWS::Lambda::Permission
+    Condition: DeployService
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  PublicInvokePermission:
+    Type: AWS::Lambda::Permission
+    Condition: DeployService
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true    # only through the URL, not through the Lambda API
+
+Outputs:
+  RepositoryUri:
+    Description: Push the container image here.
+    Value: !GetAtt Repository.RepositoryUri
+  ServiceUrl:
+    Condition: DeployService
+    Description: Public base URL of the prediction service.
+    Value: !GetAtt FunctionUrl.FunctionUrl

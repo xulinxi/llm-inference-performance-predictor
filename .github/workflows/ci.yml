@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.7.19"
+          enable-cache: true
+      - name: Install the locked dependencies (fails if uv.lock does not match pyproject.toml)
+        run: uv sync --locked
+      - name: requirements.txt is the export of uv.lock
+        run: |
+          uv export --format requirements-txt --no-hashes --no-emit-project -o requirements.txt
+          git diff --exit-code requirements.txt uv.lock
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests on the committed model
+        run: uv run pytest -q
+      - name: Retrain the model from the committed benchmark data
+        run: uv run python train.py
+      - name: The same tests on the retrained model (includes the model quality gate)
+        run: uv run pytest -q
+
+  docker:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        # arm64 is what AWS Lambda runs (deploy/cloudformation.yaml); amd64 is what most readers have
+        runner: [ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the service image
+        run: docker build -t llm-perf-predictor .
+      - name: Start the container and run the smoke test against it
+        run: |
+          docker run -d --name service -p 8080:8080 llm-perf-predictor
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:8080/health > /dev/null; then break; fi
+            sleep 1
+          done
+          python3 deploy/smoke_test.py http://localhost:8080
+      - name: Container log
+        if: always()
+        run: docker logs service

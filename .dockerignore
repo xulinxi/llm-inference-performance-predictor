@@ -1,0 +1,21 @@
+# Keeps the build context small.  What the build takes from the context is decided by the COPY lines of
+# the Dockerfile: the service code and the trained model go into the image; pyproject.toml, uv.lock and
+# .python-version are used in the build stage only, to install the dependencies.
+# A pattern without "**/" matches at the top level only.
+.git
+.github
+.venv
+**/.pytest_cache
+**/.ruff_cache
+**/__pycache__
+**/*.pyc
+**/.ipynb_checkpoints
+**/.DS_Store
+**/.env
+**/*.gguf
+data
+benchmark
+deploy
+docs
+tests
+notebook.ipynb

@@ -1,0 +1,22 @@
+{
+  "chosen_in": "notebook.ipynb, section 5.4",
+  "selection_rule": "lowest grouped-CV MAPE on unseen request shapes; ties within 1.0 percentage point(s) are broken by the lowest leave-one-base-model-out MAPE",
+  "targets": {
+    "latency_ms": {
+      "model": "hybrid (mechanistic x xgboost)",
+      "params": {
+        "max_depth": 4,
+        "learning_rate": 0.03,
+        "n_estimators": 300
+      }
+    },
+    "ttft_ms": {
+      "model": "xgboost",
+      "params": {
+        "max_depth": 4,
+        "learning_rate": 0.03,
+        "n_estimators": 300
+      }
+    }
+  }
+}

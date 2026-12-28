@@ -1,0 +1,637 @@
+experiment,arm,round,server_args,busy_loops,model_file,shape_id,prompt_tokens,output_tokens,concurrency,timestamp,latency_ms,ttft_ms,run_duration_s,run_server_cpu_s
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269191.234,633.74,54.29,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269191.993,141.32,54.77,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269192.889,377.24,35.89,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269193.391,359.17,212.46,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269193.874,173.92,110.32,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269194.795,1559.62,308.62,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269196.479,1127.63,686.25,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269197.736,2721.79,1621.46,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269200.6,2913.38,1923.02,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269203.647,720.43,85.03,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269204.493,4641.92,789.82,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269209.267,2651.9,2189.62,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269212.048,272.44,139.26,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269212.447,391.18,52.65,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269212.96,266.5,172.63,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269213.352,1286.23,52.49,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269214.764,859.19,98.23,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269215.746,605.76,68.72,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269216.478,3225.34,115.32,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269219.83,182.78,72.51,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269220.138,1433.25,78.95,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269221.692,1186.58,465.75,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269223.0,1076.6,107.14,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269224.201,287.96,51.19,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269224.611,1553.59,1097.63,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269227.554,8075.63,4163.79,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269235.792,1776.47,232.73,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269239.578,287.59,93.24,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269240.618,393.82,321.99,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269244.277,1350.68,60.04,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269248.895,182.15,101.75,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269250.454,361.61,119.44,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269250.941,1478.09,564.21,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269253.801,3919.29,2706.41,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269257.86,1156.22,75.66,73.8,256.7
+thread_settings,default threads,1,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269259.771,4288.13,2551.62,73.8,256.7
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269265.082,664.08,61.04,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269265.868,161.93,53.05,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269268.041,405.15,49.95,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269268.568,389.78,223.98,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269269.079,215.4,136.34,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269269.419,2838.13,442.24,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269272.379,1947.05,1275.19,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269274.456,3189.52,2033.02,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269278.412,2436.64,1523.51,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269280.982,723.33,73.54,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269281.827,5324.59,933.11,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269289.163,2115.91,1631.69,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269291.406,389.84,195.01,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269291.927,407.01,46.1,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269293.088,268.72,171.59,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269293.481,1396.82,51.45,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269294.999,1015.03,112.86,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269296.14,735.85,78.74,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269297.002,3733.4,121.85,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269301.487,172.67,56.98,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269301.781,1188.3,60.67,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269303.095,969.79,311.88,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269304.188,1091.19,109.2,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269305.402,293.88,51.86,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269305.822,1482.43,1061.33,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269309.326,7780.98,3942.52,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269317.267,1785.13,232.19,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269319.807,308.65,82.73,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269322.117,404.24,333.42,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269322.646,1346.03,49.7,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269325.368,194.65,106.54,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269325.689,337.88,108.0,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269326.151,1480.12,577.22,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269327.761,3805.77,2696.73,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269331.703,1176.72,73.76,72.4,236.3
+thread_settings,--poll 0,1,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269333.003,3767.78,2259.88,72.4,236.3
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269338.324,640.81,53.16,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269339.086,139.01,52.65,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269339.351,370.1,34.16,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269342.355,371.99,222.65,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269342.849,172.89,108.65,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269343.148,1593.82,307.32,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269346.746,1218.27,729.53,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269348.09,2862.47,1798.04,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269351.089,2253.18,1457.27,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269353.473,707.06,67.9,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269354.305,5187.53,905.03,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269360.885,1838.28,1476.8,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269362.854,235.81,123.65,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269363.216,382.05,51.86,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269363.723,264.94,172.99,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269364.113,1412.65,62.11,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269366.282,1053.62,105.94,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269368.087,595.79,70.03,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269368.81,3755.52,106.91,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269373.946,167.38,55.09,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269374.236,1117.2,61.04,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269375.478,795.29,266.06,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269376.399,919.27,92.54,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269377.44,275.4,48.28,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269377.84,1315.81,929.61,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269379.29,7675.36,4048.61,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269387.133,1641.97,247.79,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269388.899,314.98,107.0,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269389.34,462.59,387.37,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269389.929,1404.52,58.01,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269391.458,173.42,94.7,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269391.759,354.98,116.67,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269392.236,1689.78,674.93,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269394.055,3527.63,2516.76,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269397.724,1000.94,71.25,64.9,33.2
+thread_settings,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269398.85,3391.27,1981.8,64.9,33.2
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269403.245,646.62,67.62,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269404.014,173.06,84.99,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269404.941,417.9,48.92,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269405.483,374.31,227.09,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269405.981,174.76,110.47,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269406.282,1779.58,329.86,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269408.187,1627.12,974.47,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269409.945,2794.34,1788.75,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269412.88,2217.63,1427.19,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269415.234,664.39,73.0,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269416.02,4775.91,734.74,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269420.929,2526.85,2086.33,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269423.589,264.95,137.4,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269423.98,389.96,57.09,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269424.496,252.61,163.01,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269424.875,1291.27,52.15,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269426.292,833.08,96.96,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269427.247,616.43,68.9,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269427.995,3180.55,113.12,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269431.303,206.07,73.54,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269431.635,1354.64,81.7,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269433.116,921.42,332.62,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269434.164,929.5,100.34,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269435.219,262.63,49.41,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269435.608,1353.99,920.83,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269437.095,8113.27,4287.79,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269445.999,1498.67,244.07,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269447.623,291.07,95.07,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269448.041,472.91,381.97,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269448.641,1506.94,62.3,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269450.273,187.5,103.95,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269450.587,384.94,122.36,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269451.097,1699.21,691.57,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269452.926,3434.85,2432.46,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269456.503,1042.89,77.1,58.9,235.9
+thread_settings,default threads,2,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269457.67,3689.12,2185.0,58.9,235.9
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269462.497,649.82,54.48,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269463.274,148.06,61.24,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269464.168,428.58,50.02,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269464.723,363.81,214.66,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269465.211,176.98,114.46,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269465.514,1662.66,310.87,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269467.302,1542.0,909.7,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269468.973,2710.02,1717.34,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269471.828,2257.01,1444.63,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269474.219,681.59,68.3,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269475.026,5007.03,793.26,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269480.167,2403.54,1991.37,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269482.699,267.35,127.77,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269483.09,396.22,42.62,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269483.611,253.52,158.27,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269484.613,1292.17,63.64,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269486.031,779.75,91.25,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269486.936,554.13,63.65,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269487.618,3320.26,106.77,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269491.066,177.18,53.37,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269491.364,1221.52,69.52,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269492.711,907.19,310.64,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269493.743,956.76,98.84,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269494.825,259.96,45.38,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269495.211,1463.48,999.15,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269496.808,8014.12,4166.24,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269504.989,1629.4,225.67,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269506.745,318.46,107.23,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269507.189,495.97,402.77,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269507.813,1471.69,63.11,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269509.41,183.13,99.39,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269509.721,393.87,147.79,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269510.237,1693.29,682.43,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269512.057,3486.71,2450.63,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269515.686,1072.77,73.74,59.4,223.0
+thread_settings,--poll 0,2,--poll 0,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269517.51,3564.35,2056.99,59.4,223.0
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269522.296,632.92,53.47,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269523.053,140.01,54.13,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269523.319,377.51,35.05,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269523.821,359.53,210.55,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269524.302,170.78,108.2,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269524.596,1702.17,315.09,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269526.422,1444.01,876.4,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269527.992,2663.43,1696.12,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269530.788,2135.37,1392.43,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269533.053,672.01,70.67,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269533.847,4597.36,733.06,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269538.575,2340.9,1930.73,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269541.047,231.88,119.24,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269541.405,377.62,41.26,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269541.905,247.76,159.07,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269542.278,1279.34,49.32,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269543.681,814.26,93.38,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269544.618,577.44,64.53,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269545.321,3156.72,109.92,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269548.603,191.12,59.02,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269549.543,1110.62,70.8,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269550.779,834.3,276.64,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269551.738,949.76,93.48,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269552.808,266.18,48.27,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269553.2,1280.94,908.9,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269554.609,7998.52,4096.12,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269562.781,1724.78,264.31,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269565.879,280.88,96.54,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269566.286,392.13,322.98,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269566.804,1339.21,48.18,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269568.268,160.99,89.72,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269568.556,330.5,108.88,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269569.011,1527.77,608.01,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269570.668,3394.26,2414.84,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269574.205,990.76,67.39,57.2,31.8
+thread_settings,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269575.32,3479.52,2059.56,57.2,31.8
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269836.898,651.71,54.26,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269837.677,143.91,55.78,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269838.576,407.36,51.01,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269839.107,358.13,210.02,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269839.591,171.49,107.11,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269839.888,1750.17,313.32,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269841.761,1590.15,943.91,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269843.482,2655.38,1672.04,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269846.278,2237.45,1425.23,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269848.649,684.83,69.56,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269849.459,4794.15,728.71,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269854.386,2510.98,2084.49,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269857.025,269.86,128.14,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269857.422,384.97,43.71,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269857.932,251.31,158.22,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269858.306,1318.73,50.98,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269859.75,829.36,92.81,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269860.705,632.37,65.83,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269861.464,3430.44,111.1,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269865.02,183.72,65.11,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269865.328,1227.69,64.74,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269866.68,951.77,308.9,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269867.757,1026.97,95.33,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269868.908,264.92,47.04,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269869.299,1452.93,1004.47,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269870.882,8342.52,4365.69,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269879.392,1682.63,242.85,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269881.201,342.06,104.7,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269881.667,504.75,413.54,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269882.297,1477.4,61.16,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269883.896,191.34,95.81,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269884.213,384.17,119.8,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269884.723,1700.76,704.86,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269886.552,3587.05,2570.87,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269890.279,1109.67,120.64,59.2,223.5
+thread_settings,default threads,3,,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269891.512,3843.47,2294.61,59.2,223.5
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269669.011,644.69,54.55,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269669.782,161.14,59.07,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269670.069,401.06,40.98,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269670.592,383.39,215.74,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269671.101,188.94,116.66,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269671.416,1559.96,314.24,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269673.1,1105.79,678.05,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269674.337,2133.72,1324.02,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269676.611,1961.31,1269.62,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269678.711,670.87,73.06,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269679.504,4284.73,673.71,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269683.919,2000.94,1586.47,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269686.053,274.61,148.38,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269686.456,413.41,53.53,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269686.992,254.64,164.01,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269687.373,1272.44,55.33,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269688.771,803.2,95.06,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269689.7,560.93,62.15,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269690.387,3112.64,120.49,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269693.625,171.39,50.62,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269693.921,1182.34,65.67,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269695.225,915.69,323.88,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269696.268,959.7,101.0,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269697.35,280.31,52.54,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269697.756,1265.84,913.94,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269699.156,7383.15,3867.91,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269706.708,1567.18,242.22,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269708.4,323.74,103.0,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269708.85,488.21,411.04,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269709.465,1490.64,83.1,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269711.08,182.64,98.98,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269711.392,367.83,126.01,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269711.883,1479.06,578.09,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269713.489,3913.91,2706.94,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269717.541,1054.87,75.65,54.2,9.0
+thread_settings,-t 1,3,-t 1,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269718.722,3332.94,1985.89,54.2,9.0
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269781.296,654.03,54.58,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269782.075,143.05,55.46,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269782.339,379.85,35.86,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269782.844,365.66,215.09,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269783.332,174.47,111.18,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269783.631,1810.95,331.29,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269785.568,1473.46,911.82,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269787.172,2571.7,1624.97,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269789.888,2223.99,1442.49,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269792.249,689.53,76.33,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269793.063,4541.01,713.24,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269797.737,2323.35,1949.86,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269800.193,245.48,137.38,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269800.565,384.88,53.73,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269801.076,262.21,174.46,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269801.465,1293.18,53.19,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269802.881,803.68,104.04,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269803.811,585.17,66.38,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269804.521,3141.56,109.29,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269807.788,216.6,73.6,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269808.13,1197.28,83.42,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269809.454,852.2,297.12,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269810.434,911.75,102.87,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269811.472,275.4,61.82,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269811.872,1171.26,833.45,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269813.175,7614.16,3984.1,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269820.955,1588.51,243.91,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269822.67,292.53,101.05,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269823.088,450.49,373.73,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269823.666,1430.8,57.97,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269825.223,178.97,100.92,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269825.529,348.38,117.18,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269826.003,1656.87,642.53,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269827.79,3370.95,2404.92,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269831.305,1008.97,79.56,55.6,31.4
+thread_settings,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269832.439,3431.95,2009.95,55.6,31.4
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269723.048,636.81,52.64,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269723.811,144.76,57.84,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269724.082,381.07,34.71,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269724.587,372.45,217.58,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269725.083,182.09,117.22,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269725.392,1834.93,357.86,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269727.348,1721.26,1065.58,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269729.202,3002.94,1899.57,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269732.346,2337.86,1534.35,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269734.819,713.64,78.43,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269735.656,4686.99,766.98,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269740.473,2438.47,1996.4,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269743.046,252.97,138.36,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269743.427,391.47,44.2,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269743.942,255.44,166.04,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269744.324,1299.82,52.74,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269745.746,818.17,95.53,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269746.69,583.93,64.26,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269747.4,3207.6,114.04,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269750.735,190.23,57.28,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269751.05,1201.39,71.49,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269752.377,846.62,294.52,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269753.347,915.37,92.63,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269754.385,265.42,47.12,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269754.775,1277.61,896.57,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269756.182,8208.63,4339.71,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269764.554,1560.04,243.57,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269766.24,297.65,100.57,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269766.665,479.24,400.12,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269767.271,1477.82,64.47,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269768.874,187.2,107.31,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269769.188,358.56,122.04,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269769.672,1625.74,666.22,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269771.425,3506.95,2478.74,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269775.078,1029.89,82.08,57.7,78.9
+thread_settings,-t 4,3,-t 4,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269776.234,3736.4,2196.5,57.7,78.9
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,32,22,80,8,1798269579.746,311.29,24.81,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,34,93,17,2,1798269580.181,74.95,24.53,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,20,86,87,1,1798269580.377,247.9,18.06,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,27,837,38,1,1798269580.747,172.24,65.75,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,12,110,11,4,1798269581.672,77.3,42.85,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,7,647,226,2,1798269582.504,726.57,103.33,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,22,1647,46,2,1798269583.352,395.56,212.1,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,28,1852,14,4,1798269583.873,674.3,409.45,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,3,1439,41,4,1798269585.311,638.31,387.41,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,8,155,148,1,1798269586.085,410.05,38.72,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,5,723,310,4,1798269586.617,2194.14,195.34,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,15,2877,12,2,1798269588.936,647.65,490.56,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,16,44,16,8,1798269589.711,191.99,110.0,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,33,32,53,4,1798269590.656,191.29,32.83,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,30,612,23,1,1798269590.972,107.6,51.19,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,11,19,112,4,1798269591.204,690.88,24.3,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,21,334,174,1,1798269592.016,466.18,30.33,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,1,18,66,8,1798269592.603,270.0,27.8,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,26,45,383,8,1798269592.998,1362.45,34.57,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,23,55,21,2,1798269594.485,86.73,29.53,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,14,209,260,1,1798269594.694,663.61,21.96,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,17,250,76,4,1798269595.481,299.67,73.94,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,4,257,197,1,1798269595.903,519.62,27.55,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,29,60,36,2,1798269596.552,119.08,19.67,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,35,471,9,8,1798269596.797,299.52,206.3,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,24,2424,119,8,1798269597.222,3177.6,1471.84,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,18,380,211,2,1798269600.55,743.71,134.44,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,13,71,30,4,1798269601.417,130.45,40.6,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,0,171,10,8,1798269602.299,147.62,113.01,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,31,136,328,1,1798269603.2,878.82,42.48,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,19,37,11,8,1798269604.202,72.05,33.19,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,6,418,57,1,1798269605.028,252.22,38.51,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,9,1081,132,2,1798269606.033,557.54,172.67,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,2,2285,24,4,1798269606.717,952.34,586.94,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,25,26,106,2,1798269607.804,646.71,45.89,30.6,118.7
+thread_settings,default threads,small-model,,0,smollm2-360m-instruct-q8_0.gguf,10,1207,28,8,1798269608.572,1060.88,545.2,30.6,118.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,32,22,80,8,1798269610.754,292.26,18.72,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,34,93,17,2,1798269611.168,65.81,19.96,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,20,86,87,1,1798269611.357,233.29,14.52,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,27,837,38,1,1798269611.716,160.32,63.77,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,12,110,11,4,1798269612.002,64.18,33.72,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,7,647,226,2,1798269612.818,738.12,105.72,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,22,1647,46,2,1798269613.68,418.15,219.59,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,28,1852,14,4,1798269614.226,859.73,505.76,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,3,1439,41,4,1798269615.223,921.0,562.4,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,8,155,148,1,1798269616.274,470.18,45.8,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,5,723,310,4,1798269616.866,2344.26,227.25,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,15,2877,12,2,1798269619.338,694.89,533.88,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,16,44,16,8,1798269620.164,137.94,68.37,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,33,32,53,4,1798269621.048,176.77,25.13,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,30,612,23,1,1798269621.347,111.34,52.94,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,11,19,112,4,1798269621.583,731.9,24.15,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,21,334,174,1,1798269623.062,481.56,42.63,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,1,18,66,8,1798269623.667,262.89,25.99,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,26,45,383,8,1798269624.056,1374.13,37.57,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,23,55,21,2,1798269625.556,77.98,22.55,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,14,209,260,1,1798269625.758,665.25,20.36,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,17,250,76,4,1798269626.548,300.35,75.35,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,4,257,197,1,1798269626.974,524.04,29.73,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,29,60,36,2,1798269627.624,130.07,23.68,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,35,471,9,8,1798269627.88,321.03,212.23,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,24,2424,119,8,1798269628.333,3367.86,1507.72,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,18,380,211,2,1798269631.856,753.73,115.77,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,13,71,30,4,1798269632.735,137.08,44.23,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,0,171,10,8,1798269633.626,137.22,104.12,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,31,136,328,1,1798269634.519,843.96,31.0,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,19,37,11,8,1798269635.489,70.08,27.61,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,6,418,57,1,1798269635.685,216.03,31.86,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,9,1081,132,2,1798269636.025,612.17,172.55,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,2,2285,24,4,1798269637.386,1136.54,708.12,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,25,26,106,2,1798269638.66,783.61,66.2,30.7,127.7
+thread_settings,--poll 0,small-model,--poll 0,0,smollm2-360m-instruct-q8_0.gguf,10,1207,28,8,1798269639.568,1244.1,648.32,30.7,127.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,32,22,80,8,1798269641.853,296.35,21.01,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,34,93,17,2,1798269642.272,78.82,28.11,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,20,86,87,1,1798269642.477,262.59,29.49,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,27,837,38,1,1798269642.865,170.22,78.5,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,12,110,11,4,1798269643.16,63.07,33.97,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,7,647,226,2,1798269643.344,728.73,103.29,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,22,1647,46,2,1798269644.199,403.3,218.38,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,28,1852,14,4,1798269644.728,705.07,429.27,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,3,1439,41,4,1798269645.564,661.06,400.64,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,8,155,148,1,1798269646.352,409.43,34.91,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,5,723,310,4,1798269646.887,2147.76,189.66,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,15,2877,12,2,1798269649.163,584.17,455.94,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,16,44,16,8,1798269649.876,102.37,49.8,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,33,32,53,4,1798269650.104,168.32,16.12,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,30,612,23,1,1798269650.396,107.43,51.69,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,11,19,112,4,1798269651.258,731.48,42.72,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,21,334,174,1,1798269652.114,457.71,30.97,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,1,18,66,8,1798269652.697,273.11,30.93,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,26,45,383,8,1798269653.094,1358.38,35.11,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,23,55,21,2,1798269654.58,99.61,38.04,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,14,209,260,1,1798269654.804,679.41,26.72,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,17,250,76,4,1798269655.609,297.77,83.15,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,4,257,197,1,1798269656.034,529.19,39.74,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,29,60,36,2,1798269656.684,107.87,15.02,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,35,471,9,8,1798269656.916,290.18,201.35,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,24,2424,119,8,1798269657.331,2359.56,1050.92,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,18,380,211,2,1798269659.837,697.92,116.65,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,13,71,30,4,1798269660.658,121.23,34.79,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,0,171,10,8,1798269660.906,125.64,92.83,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,31,136,328,1,1798269661.156,839.29,19.78,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,19,37,11,8,1798269662.12,70.82,34.08,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,6,418,57,1,1798269662.32,174.79,32.24,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,9,1081,132,2,1798269662.62,551.08,160.61,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,2,2285,24,4,1798269663.299,934.28,620.11,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,25,26,106,2,1798269664.369,673.55,50.71,24.9,16.7
+thread_settings,-t 2,small-model,-t 2,0,smollm2-360m-instruct-q8_0.gguf,10,1207,28,8,1798269665.167,925.89,512.39,24.9,16.7
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269968.107,762.56,104.52,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269968.997,221.17,123.4,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269969.343,393.81,36.46,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269969.862,455.85,289.27,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269970.444,236.32,162.95,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269970.807,2737.99,410.43,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269973.67,1836.4,1169.85,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269975.635,3094.88,1957.94,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269978.871,2661.43,1732.03,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269981.667,973.12,75.37,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269982.764,6615.96,906.67,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269989.514,2519.24,2019.22,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269992.168,357.89,218.74,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269992.654,432.15,44.79,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269993.212,325.59,230.14,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269993.661,1854.35,53.49,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269995.641,1351.31,223.32,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269997.118,729.03,68.97,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269997.975,4218.16,180.2,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798270002.319,185.65,55.58,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798270002.63,1677.4,150.46,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798270004.435,1053.52,320.14,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798270005.616,1333.55,156.25,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798270007.076,339.99,48.72,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798270007.541,1572.56,1088.64,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798270009.249,9224.66,4736.49,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798270018.654,2530.5,591.09,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798270021.311,379.4,167.62,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798270021.818,479.68,384.28,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798270022.441,2504.59,87.39,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798270025.07,287.55,174.42,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798270025.484,488.15,174.85,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798270026.097,2691.66,675.71,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798270028.916,3859.64,2716.82,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798270032.916,1403.89,91.39,71.5,186.2
+noisy_neighbour,default threads,3,,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798270034.442,4159.15,2506.84,71.5,186.2
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,32,22,80,8,1798269896.976,739.21,55.65,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,34,93,17,2,1798269897.843,147.37,55.06,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,20,86,87,1,1798269898.116,394.57,36.23,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,27,837,38,1,1798269898.636,370.32,210.7,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,12,110,11,4,1798269899.132,187.9,112.48,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798269899.446,2549.09,322.76,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,22,1647,46,2,1798269902.119,1593.82,844.77,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,28,1852,14,4,1798269903.846,2863.65,1775.25,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,3,1439,41,4,1798269906.863,2434.68,1482.79,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,8,155,148,1,1798269909.434,1119.9,83.66,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,5,723,310,4,1798269910.679,6352.64,712.03,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,15,2877,12,2,1798269917.163,2393.97,1903.91,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,16,44,16,8,1798269919.69,368.12,174.3,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798269920.185,521.34,45.13,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,30,612,23,1,1798269920.829,321.8,175.95,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,11,19,112,4,1798269921.277,1995.55,61.0,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,21,334,174,1,1798269923.396,1260.34,107.24,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,1,18,66,8,1798269924.786,835.81,107.69,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798269925.759,4699.48,128.1,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,23,55,21,2,1798269930.584,207.58,75.29,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798269930.919,1749.14,71.64,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,17,250,76,4,1798269932.794,1196.69,313.3,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,4,257,197,1,1798269934.134,1488.26,118.39,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798269935.746,344.99,57.04,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,35,471,9,8,1798269936.215,1659.35,1075.81,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,24,2424,119,8,1798269938.007,9479.88,4918.98,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,18,380,211,2,1798269947.669,2530.72,348.24,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,13,71,30,4,1798269950.322,370.59,120.69,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798269950.818,471.86,369.79,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,31,136,328,1,1798269951.416,2252.05,61.27,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,19,37,11,8,1798269953.793,229.17,98.92,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798269954.149,462.93,114.16,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,9,1081,132,2,1798269954.738,2043.87,656.79,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798269956.916,3845.89,2666.7,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,25,26,106,2,1798269960.91,1445.64,138.06,70.5,36.4
+noisy_neighbour,-t 2,3,-t 2,8,qwen2.5-1.5b-instruct-q4_k_m.gguf,10,1207,28,8,1798269962.476,3937.6,2239.23,70.5,36.4
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,36,1446,127,2,1798271121.036,1423.82,617.64,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,38,320,13,8,1798271122.463,716.06,527.78,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,41,147,94,4,1798271123.186,725.7,155.22,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798271123.913,361.3,40.67,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798271124.275,1059.48,59.6,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798271125.335,381.75,317.25,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798271125.718,1549.64,308.07,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798271127.268,2477.04,1730.49,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,42,670,11,4,1798271129.757,802.21,563.57,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,39,964,57,1,1798271130.564,465.07,243.89,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,43,502,14,8,1798271131.03,1115.29,760.51,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,37,119,67,2,1798271132.151,421.18,70.91,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,40,216,79,4,1798271132.573,702.14,205.88,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798271133.276,3165.26,96.8,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798271147.108,249.87,61.74,30.4,10.5
+light_load,-t 2,1,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798271147.359,338.24,106.21,30.4,10.5
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,36,1446,127,2,1798271151.446,1406.38,621.6,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,38,320,13,8,1798271152.856,723.93,527.52,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,41,147,94,4,1798271153.587,733.84,157.96,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798271154.321,363.18,40.63,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798271154.685,1263.14,59.19,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798271155.949,406.99,334.76,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798271156.357,1791.96,371.38,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798271158.15,2939.76,2064.05,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,42,670,11,4,1798271161.105,869.46,612.37,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,39,964,57,1,1798271161.98,507.21,261.07,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,43,502,14,8,1798271162.488,1217.73,825.64,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,37,119,67,2,1798271163.714,459.5,80.56,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,40,216,79,4,1798271164.174,824.14,226.04,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798271164.999,3114.87,101.07,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798271168.115,239.48,45.24,20.8,10.7
+light_load,-t 2,1,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798271168.355,352.41,116.75,20.8,10.7
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,36,1446,127,2,1798271172.445,1555.7,629.38,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,38,320,13,8,1798271178.577,723.57,540.84,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,41,147,94,4,1798271179.308,728.2,153.51,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798271180.037,360.79,40.17,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798271180.399,1079.71,58.53,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798271181.479,382.29,316.9,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798271181.863,1543.71,304.94,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798271183.407,2477.24,1730.9,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,42,670,11,4,1798271185.896,788.59,555.44,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,39,964,57,1,1798271186.69,467.85,241.99,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,43,502,14,8,1798271187.158,1070.25,734.89,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,37,119,67,2,1798271188.234,425.29,70.93,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,40,216,79,4,1798271188.66,692.29,206.69,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798271189.353,2840.92,95.26,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798271192.195,233.7,43.91,23.8,10.2
+light_load,-t 2,2,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798271192.429,322.86,105.0,23.8,10.2
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,36,1446,127,2,1798271196.535,1404.21,614.65,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,38,320,13,8,1798271197.942,703.78,523.79,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,41,147,94,4,1798271198.653,709.86,155.21,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798271199.363,349.96,39.96,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798271199.714,1026.93,58.31,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798271200.741,378.59,314.9,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798271201.121,1505.82,310.41,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798271202.628,2590.93,1819.2,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,42,670,11,4,1798271205.231,828.76,586.29,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,39,964,57,1,1798271206.065,472.98,251.39,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,43,502,14,8,1798271206.539,1146.13,779.5,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,37,119,67,2,1798271207.691,442.85,75.22,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,40,216,79,4,1798271208.134,715.73,214.3,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798271208.851,3432.69,100.5,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798271212.285,328.65,50.53,20.0,10.8
+light_load,-t 2,2,-t 2,2,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798271212.616,382.63,109.23,20.0,10.8
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,36,1446,127,2,1798271262.471,1720.63,689.65,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,38,320,13,8,1798271265.719,801.0,584.16,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,41,147,94,4,1798271268.052,734.82,167.38,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798271270.305,368.38,53.34,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798271270.674,1037.46,58.45,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798271271.712,398.52,329.07,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798271277.186,1621.47,335.59,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798271279.319,2685.01,1953.65,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,42,670,11,4,1798271295.199,819.2,570.14,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,39,964,57,1,1798271323.361,489.19,258.01,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,43,502,14,8,1798271323.851,1099.62,738.95,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,37,119,67,2,1798271324.957,448.55,76.42,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,40,216,79,4,1798271325.406,714.31,215.59,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798271326.121,2911.33,98.36,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798271329.034,235.03,44.0,116.0,10.7
+light_load,-t 2,3,-t 2,0,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798271329.269,331.63,108.59,116.0,10.7
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,36,1446,127,2,1798271333.413,1402.67,615.63,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,38,320,13,8,1798271334.819,703.31,522.73,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,41,147,94,4,1798271335.529,706.5,153.54,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,33,32,53,4,1798271336.236,349.01,39.96,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,14,209,260,1,1798271336.586,1029.47,58.37,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,0,171,10,8,1798271337.615,378.97,315.08,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,7,647,226,2,1798271337.996,1488.43,304.55,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,2,2285,24,4,1798271339.485,2517.63,1751.13,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,42,670,11,4,1798271342.014,855.57,601.26,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,39,964,57,1,1798271342.875,492.75,263.88,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,43,502,14,8,1798271343.368,1246.18,848.16,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,37,119,67,2,1798271344.621,467.0,81.41,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,40,216,79,4,1798271345.088,776.05,236.95,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,26,45,383,8,1798271345.865,3277.57,111.28,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,29,60,36,2,1798271349.145,265.34,51.1,20.0,10.3
+light_load,-t 2,3,-t 2,1,qwen2.5-1.5b-instruct-q4_k_m.gguf,6,418,57,1,1798271349.411,379.0,132.91,20.0,10.3

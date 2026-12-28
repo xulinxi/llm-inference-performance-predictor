@@ -1,0 +1,586 @@
+# LLM inference performance predictor
+
+**How long will this request take on my self-hosted LLM?**
+This project predicts the time to first token and the end-to-end latency of an LLM request *before it
+runs*, from the model file, its quantization and the shape of the request (prompt tokens, output
+tokens, number of concurrent requests).  The model is trained on a benchmark I measured myself with
+llama.cpp, served with FastAPI, packaged with Docker and deployed on AWS Lambda.
+
+Capstone 2 project of the [DataTalks.Club Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp), 2026 cohort.
+
+```mermaid
+flowchart LR
+    subgraph offline["Offline: benchmark and training"]
+        models["29 quantized model files<br/>(7 base models, 5 quantization types)"] --> harness
+        shapes["108 request shapes<br/>(prompt, output, concurrency)"] --> harness
+        harness["benchmark/collect.py<br/>llama-server + streamed requests"] --> raw[("data/raw/requests.csv")]
+        raw --> notebook["notebook.ipynb<br/>cleaning, EDA, model selection"]
+        notebook --> config["model_config.json"]
+        raw --> train["train.py"]
+        config --> train
+        train --> artifact[("models/latency_model.joblib")]
+    end
+    subgraph online["Online: prediction service"]
+        artifact --> api["predict.py<br/>FastAPI"]
+        api --> image["Docker image"]
+        image --> lambda["AWS Lambda<br/>+ function URL"]
+    end
+    client(["capacity planner,<br/>request router"]) -- "POST /predict, /recommend" --> lambda
+```
+
+## Contents
+
+1. [The problem](#the-problem)
+2. [The data](#the-data)
+3. [Approach and results](#approach-and-results)
+4. [Repository layout](#repository-layout)
+5. [Run it locally](#run-it-locally)
+6. [Docker](#docker)
+7. [Cloud deployment](#cloud-deployment)
+8. [API](#api)
+9. [Tests and CI](#tests-and-ci)
+10. [Limitations and next steps](#limitations-and-next-steps)
+
+## The problem
+
+Teams that host their own LLMs have to answer the same questions again and again:
+
+* *Routing:* which model can answer this request within the latency target (SLO)?
+* *Capacity planning:* if concurrency goes from 2 to 8, what happens to latency and to throughput?
+* *Cost and quality trade-offs:* how much faster is the 4-bit file than the 8-bit file of the same model?
+
+The honest way to answer them is to run a load test for every combination of model, quantization and
+request shape.  That is slow and the combinations multiply quickly.  Published benchmarks do not help
+much either: they usually report one "tokens per second" number per model, while real latency
+depends strongly on the request (a 3000-token prompt with a 20-token answer behaves nothing like a
+20-token prompt with a 300-token answer) and on how many requests share the GPU.
+
+**The solution** is a regression model that has learned how latency depends on these factors.
+Given
+
+| input | example |
+|---|---|
+| model file, or its descriptors (parameters, bits per weight, layers, hidden size, ...) | `qwen2.5-1.5b-instruct-q4_k_m.gguf` |
+| prompt tokens | 800 |
+| output tokens | 150 |
+| concurrency (identical requests sent together) | 4 |
+
+it predicts
+
+| output | meaning |
+|---|---|
+| `ttft_ms` | time to first token: how long the user waits before the answer starts |
+| `latency_ms` | time until the answer is complete |
+| `throughput_tokens_per_s`, `decode_tokens_per_s` | derived from the two predictions |
+
+**How it is used.**  The service has two endpoints.  `POST /predict` answers "how long will this
+take?" for one model and one request shape.  `POST /recommend` answers the routing question: given a
+request shape and a latency target, it returns every benchmarked model with its predicted times and a
+flag that says whether it meets the target, and recommends the largest, least compressed model that
+does (bigger models usually answer better, so you want the best model that is still fast enough).
+
+The predictions are for the machine the benchmark ran on (see [Limitations](#limitations-and-next-steps)).
+
+## The data
+
+There is no public dataset that varies model, quantization, prompt length, output length and
+concurrency at the same time, so **I collected the data myself**.
+`benchmark/collect.py` starts llama.cpp's `llama-server` for one model file after another, sends
+batches of streamed requests with exactly controlled token counts, and times every request on the
+client side.
+
+| | |
+|---|---|
+| machine | Apple M4 Max, 48 GB, macOS 26.6, llama.cpp 1.1.1 with the Metal (GPU) backend |
+| models | 29 GGUF files: 7 base models (SmolLM2 360M/1.7B, Qwen2.5 0.5B/1.5B, Llama 3.2 1B/3B, Gemma 2 2B) x up to 5 quantization types; 28 configurations, one of them in two files |
+| request shapes | 108: prompt 16-3072 tokens and output 8-384 tokens (log-uniform Latin hypercube), concurrency 1-8 (balanced levels) |
+| size | 13,407 requests in 3,508 batches (one batch = `concurrency` identical requests at once) |
+| targets | `ttft_ms` and `latency_ms`, both spanning about three orders of magnitude |
+
+The data is **committed to this repository** (`data/raw/requests.csv`, 4.2 MB), so nothing needs
+to be downloaded.  `data/README.md` documents every column and how to collect the data again.
+
+The dataset is deliberately not clean-room data.  Things the notebook has to deal with:
+
+* requests of one batch are near-duplicates and must not be treated as independent rows,
+* other programs on the machine can disturb a measurement.  The harness watches the load and measures
+  a disturbed batch again, and the notebook checks that nothing slipped through,
+* repeated measurements of the same configuration disagree: by 4.5 % (latency)
+  and 8.9 % (time to first token) in the median, and by far more in single cases.
+  This noise floor limits what any model can show,
+* the first full benchmark run had to be thrown away: the same configuration sometimes took up to
+  three times as long, and the cause turned out to be how the server maps concurrent requests to its
+  slots (section 2.4 of the notebook; the evidence is kept in `data/experiments/slot_layout.csv`),
+* whole server runs can be off: the same model file, served by another server process, was sometimes
+  9 to 23 % faster or slower on the eight request shapes that are repeated in every run, with no
+  trace in the recorded load on the performance cores.  A vote between the three runs of a file
+  found 4 such runs among 85; they were measured again and replaced (section 2.6 of the notebook),
+* before the server starts on new requests it saves what its slots still hold from the previous ones
+  into a prompt cache, so the time to first token depends on what the server did just before (also
+  section 2.6; a control experiment is kept in `data/experiments/prompt_cache.csv`),
+* 20 of the 29 model files were re-quantized locally, and one configuration exists twice, on purpose,
+  to check that this does not change speed.
+
+## Approach and results
+
+Everything below is worked out in [`notebook.ipynb`](notebook.ipynb).
+
+**Validation.**  The model must work for request shapes it has never seen.  The benchmark therefore
+ran in three passes with three different sets of 36 shapes.  The third set is the **test set**; it
+even contains two concurrency levels (3 and 6) that never occur in training.  Models are compared
+with 5-fold cross-validation grouped by request shape on the first two sets.  A random row split
+would leak (every shape was measured on every model file) and report an error that is too low: 7.8 %
+instead of 13.5 % for the same XGBoost model.
+
+**Selection rule**, written down before the final benchmark was measured: the model with the lowest
+cross-validated MAPE wins; models within one percentage point of the best count as tied, and among
+tied models the one with the lowest error on a *base model it has never seen* is chosen, because the
+service also accepts model files that were never benchmarked.  The test set plays no role in the
+choice: for both targets the table below holds a model with a lower test error than the selected one.
+(The history of this repository starts after the benchmark, so it cannot show when the rule was written.)
+
+**Metric.**  MAPE (mean absolute percentage error), because the targets span three orders of
+magnitude and a 50 ms miss means something very different for a 100 ms and a 10 s request.
+
+**Models compared**, all evaluated with the same grouped cross-validation; every family that has
+hyper-parameters was tuned with it (111 configurations per target):
+
+* two rules of thumb an engineer would use without a model (single-request tokens per second,
+  assuming concurrent requests do not interfere, or interfere fully),
+* ridge regression in log-log space,
+* a *mechanistic* model: a non-negative linear model on "amount of work" terms (prompt tokens read,
+  decoding steps, tokens written), global or calibrated per model file,
+* decision tree, random forest, XGBoost on log(time),
+* a *hybrid*: the mechanistic model multiplied by a correction factor learned by XGBoost.
+
+**Results on the test shapes** (request shapes never seen in training):
+
+| model | TTFT: MAPE | TTFT: median error | latency: MAPE | latency: median error |
+|---|---|---|---|---|
+| rule of thumb, optimistic | 61.9 % | 70.5 % | 40.1 % | 39.5 % |
+| rule of thumb, pessimistic | 33.8 % | 29.0 % | 102.4 % | 62.6 % |
+| ridge (log-log) | 18.0 % | 15.5 % | 16.8 % | 14.4 % |
+| mechanistic, global | 28.9 % | 26.8 % | 19.3 % | 17.7 % |
+| mechanistic, per model | 12.1 % | 9.6 % | 7.3 % | 6.1 % |
+| decision tree | 17.0 % | 13.3 % | 19.7 % | 14.4 % |
+| random forest | 13.7 % | 10.3 % | 12.0 % | 9.3 % |
+| **xgboost** (selected for TTFT) | **12.7 %** | **9.4 %** | 10.8 % | 8.7 % |
+| **hybrid (mechanistic x xgboost)** (selected for latency) | 11.8 % | 8.0 % | **5.8 %** | **4.3 %** |
+| hybrid, per-model base | 11.3 % | 8.2 % | 5.6 % | 4.0 % |
+| *what a perfect model would show (noise of the benchmark, see below)* | *12.6 %* | *6.3 %* | *5.3 %* | *3.2 %* |
+
+The bold rows are the two selected models.  On request shapes they have never seen, the latency
+model is off by **5.8 %** on average (median 4.3 %, 97.6 % of the predictions within 20 % of the
+measurement) and the model for the time to first token by **12.7 %** (median 9.4 %, 81 % within
+20 %).  Cross-validation on the training shapes had said 6.9 % and 14.0 %.  The models that are
+tested here were fitted on all 72 training shapes, those inside the cross-validation on four fifths
+of them, which is one likely reason why the test errors are a little lower.
+
+How to read the table:
+
+* **Against no model.**  The two rules of thumb are off by 34 to 102 %.
+* **Against the benchmark itself.**  Measurements are noisy: two measurements of the same request
+  differ by 4.5 % (latency) and 8.9 % (time to first token) in the median.  A model without any error
+  would therefore still show a median error of about 3.2 % and 6.3 % (last row; section 2.6 of the
+  notebook derives this estimate and names its limits).  The selected models are at about 1.4 and
+  1.5 times that.  Compare the medians, not the means: a few extreme repeat pairs inflate the mean
+  of the noise.
+* **The bold rows are not the rows with the lowest test error, and that is intended.**  The models
+  were chosen from cross-validation alone, by the rule above.  For both targets the best models were
+  tied (two for latency, four for the time to first token), and the rule then prefers the model that
+  holds up better on a base model it has never seen.
+* **Time to first token is the harder target**, because part of it depends on what the server did
+  right before the request (see [Limitations](#limitations-and-next-steps)).
+
+What else the notebook shows:
+
+* **Generalisation.**  For a new quantization of a benchmarked base model the errors are 10.7 %
+  (latency) and 14.2 % (time to first token), for a base model that was never benchmarked 17.7 % and
+  28.1 %.
+* **What drives the times.**  For latency: output tokens, prompt tokens, model size and concurrency,
+  in this order.  For the time to first token the prompt length dominates.  The mechanistic part of
+  the latency model reads like a cost sheet: 0.19 ms per prompt token and GB of weights, and 1.5 ms
+  plus 2.5 ms per GB of weights for every decoding step, which serves the whole batch.
+* **Concurrency.**  Eight requests together produce 4.1 to 5.6 times the output of a single request,
+  while each of them receives its tokens 1.4 to 2.0 times more slowly.
+* **Features matter more than the algorithm.**  For latency, XGBoost reaches 27 % on the raw inputs
+  and 13.5 % with "amount of work" features; the mechanistic formula with a learned correction
+  reaches 7.0 % (cross-validated, before tuning).
+* **Quantization does not simply mean "fewer bits, faster".**  For a single request, the `Q4_K_M`
+  file decodes fastest in each of the five base models above one billion parameters; in the three
+  that also have a `Q3_K_M` file, it is faster than that smaller file too.  The notebook makes this
+  comparison for single requests only (section 3.4).
+
+## Repository layout
+
+```
+├── README.md
+├── notebook.ipynb            data checks, EDA, model comparison, tuning, selection, feature importance
+├── train.py                  trains the selected model and writes models/latency_model.joblib
+├── predict.py                FastAPI prediction service
+├── model_config.json         model family + hyper-parameters selected in the notebook, read by train.py
+├── perf_predictor/           shared code used by the notebook, train.py and predict.py
+│   ├── data.py               raw CSV -> cleaned table with one row per batch
+│   ├── features.py           feature engineering (identical at training and serving time)
+│   └── modeling.py           metrics, grouped validation, model families
+├── models/                   trained model, its evaluation numbers and the comparison of all model families
+├── data/
+│   ├── README.md             data dictionary and collection method
+│   ├── raw/                  the benchmark (committed)
+│   └── experiments/          side experiments on measurement conditions (threads, noisy neighbours, slot layout, prompt cache)
+├── benchmark/                the tools that produced the data; the notebook and train.py read only models.json (the list of model files) from it
+├── tests/                    unit tests, API contract tests, model quality gate
+├── deploy/                   AWS CloudFormation template, deploy / teardown scripts, smoke test
+├── Dockerfile
+├── pyproject.toml, uv.lock   dependencies (managed with uv)
+├── requirements.txt          the same dependencies for pip users, exported from uv.lock
+└── .github/workflows/ci.yml  lint, retrain, tests, Docker build + smoke test
+```
+
+## Run it locally
+
+Requirements: [uv](https://docs.astral.sh/uv/getting-started/installation/) (it installs the right
+Python version by itself).  No GPU and no LLM are needed: the benchmark data is in the repository.
+
+```bash
+git clone https://github.com/xulinxi/llm-inference-performance-predictor.git
+cd llm-inference-performance-predictor
+```
+
+### 1. Install the dependencies into a virtual environment
+
+```bash
+uv sync
+```
+
+This creates the virtual environment `.venv` with Python 3.12 and exactly the package versions
+pinned in `uv.lock`.  Either activate it,
+
+```bash
+source .venv/bin/activate
+```
+
+or leave it inactive and prefix every command with `uv run`, as the examples below do.
+
+<details>
+<summary>Without uv (plain venv + pip)</summary>
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Then run the commands below without the `uv run` prefix.
+</details>
+
+### 2. Look at the analysis
+
+```bash
+uv run jupyter lab notebook.ipynb
+```
+
+The notebook is committed with all its outputs.  To execute it again from top to bottom
+(about 5 minutes, mostly hyper-parameter tuning):
+
+```bash
+uv run jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 notebook.ipynb
+```
+
+### 3. Train the model
+
+```bash
+uv run python train.py
+```
+
+This rebuilds the modelling table from `data/raw/requests.csv`, evaluates the selected model once
+more (cross-validation and test shapes), trains it on all data and writes
+`models/latency_model.joblib` and `models/metrics.json`.  It takes about 4 seconds.
+
+It prints a test error of 5.8 % (latency) and 12.7 % (time to first token) on macOS.  On Linux, where
+CI retrains the model, the second number comes out as 12.5 %: the same data and settings do not give
+bit-identical boosted trees on every platform.  The tests allow for differences of this size.
+
+### 4. Start the prediction service
+
+```bash
+uv run uvicorn predict:app --host 0.0.0.0 --port 8080
+```
+
+and, in a second terminal:
+
+```bash
+curl -s http://localhost:8080/health
+```
+
+```bash
+curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json" -d '{"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 150, "concurrency": 4}'
+```
+
+```bash
+python3 deploy/smoke_test.py http://localhost:8080
+```
+
+Interactive API documentation is at <http://localhost:8080/docs>.
+
+### 5. Run the tests
+
+```bash
+uv run pytest
+```
+
+## Docker
+
+The image contains the service code, the locked dependencies and the trained model.  If the local
+service from step 4 is still running, stop it first (Ctrl+C): the container uses the same port.
+
+```bash
+docker build -t llm-perf-predictor .
+```
+
+```bash
+docker run --rm -p 8080:8080 llm-perf-predictor
+```
+
+Then test it exactly like the local service:
+
+```bash
+python3 deploy/smoke_test.py http://localhost:8080
+```
+
+The same image runs unchanged on AWS Lambda: the
+[AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter) (one `COPY` line in the
+`Dockerfile`) translates Lambda invocations into HTTP requests for the web server inside the container.
+
+## Cloud deployment
+
+The service is deployed on **AWS Lambda** as a container image, behind a public **Lambda function URL**.
+
+**Live URL:** *the service is not deployed yet; the URL and the output of the smoke test against it are
+added here after the deployment.*
+
+Why Lambda: the model is small and predictions take milliseconds, the traffic is sporadic, and Lambda
+scales to zero, so the deployment costs practically nothing when nobody uses it (the only fixed cost is
+a few cents per month for storing the image).  The URL is public, so what it can cost depends on how
+often it is called.  `MAX_CONCURRENCY=5 ./deploy/deploy.sh` caps the number of concurrent executions
+and with it the worst case.  The cap is off by default, because AWS only accepts it in accounts whose
+concurrency quota leaves 100 executions unreserved, which new accounts often do not have.
+
+Everything is defined in one CloudFormation stack, [`deploy/cloudformation.yaml`](deploy/cloudformation.yaml):
+
+| resource | purpose |
+|---|---|
+| ECR repository | stores the container image (private; images are scanned on push; only the 3 newest are kept) |
+| Lambda function | runs the image (arm64, 1 GB memory, 30 s timeout) |
+| Lambda function URL | public HTTPS endpoint, no authentication, so that reviewers can call it |
+| two Lambda permissions | allow anyone to invoke the function through its URL, and only through the URL |
+| IAM role | lets the function write its own logs and nothing else |
+| CloudWatch log group | function logs, kept for 14 days |
+
+### Deploy it to your own AWS account
+
+Requirements: an AWS account, the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+with working credentials (`aws sts get-caller-identity` must succeed), and Docker.
+
+```bash
+./deploy/deploy.sh
+```
+
+The script creates the stack with the ECR repository, builds the image for arm64 and pushes it,
+updates the stack with the Lambda function and its URL, prints the URL and runs the smoke test against
+it.  Run it again after any change to deploy a new version.  Three optional environment variables
+change the defaults: `AWS_REGION` (`us-east-1`), `SERVICE_NAME` (`llm-perf-predictor`, used for the
+stack, the image repository and the function) and `MAX_CONCURRENCY` (no cap).
+
+To delete everything again (function, URL, role, logs and the image repository with its images):
+
+```bash
+./deploy/teardown.sh
+```
+
+## API
+
+| method and path | purpose |
+|---|---|
+| `GET /health` | liveness check; also says when the model was trained and which setup its predictions are valid for |
+| `GET /models` | the model files the service knows by name, with their descriptors: 28 of the 29 benchmarked files (the duplicate that only served as a consistency check is left out) |
+| `POST /predict` | latency estimate for one model and one request shape |
+| `POST /recommend` | all benchmarked models for a request shape and a latency target: predicted times, a `meets_target` flag and the recommended model |
+| `GET /docs` | interactive OpenAPI documentation (`GET /` redirects to it) |
+
+`POST /predict` takes either the name of a benchmarked model file (`model`) or, for a model that was
+never benchmarked, its descriptors (`model_descriptor`).  Both `POST` endpoints return `warnings`
+whenever an input is outside the range the models were trained on.  Above that range the tree models
+stop growing with the input, so real times are probably longer than the estimate.
+
+`decode_tokens_per_s` is derived from the difference of the two predictions.  It is `null` when
+decoding makes up less than 30 % of the predicted latency: the difference is then too small compared
+with the errors of the two predictions (notebook, section 6).  `POST /predict` then adds a warning
+that says why; the candidates of `POST /recommend` show `null` without such a warning.  A request for
+a single output token has no decoding speed, so the field is `null` there as well, without that
+warning.
+
+**A benchmarked model**
+
+```bash
+curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json" -d '{"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 150, "concurrency": 4}'
+```
+
+```json
+{
+  "ttft_ms": 770.9,
+  "latency_ms": 1989.6,
+  "decode_tokens_per_s": 122.3,
+  "throughput_tokens_per_s": 301.6,
+  "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "known_model": true,
+  "warnings": []
+}
+```
+
+**A model that was never benchmarked**, described by seven numbers: `n_params_m`, `bits_per_weight` and `n_vocab` as llama-server reports them for the loaded file (`/v1/models`), the other four from the header of the model file.  `GET /docs` defines each of them, and `GET /models` shows the values of the benchmarked files.
+
+```bash
+curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json" -d '{"model_descriptor": {"n_params_m": 3821.1, "bits_per_weight": 4.9, "n_layer": 32, "n_embd": 3072, "n_ff": 8192, "n_head_kv": 32, "n_vocab": 32064}, "prompt_tokens": 800, "output_tokens": 150, "concurrency": 4}'
+```
+
+```json
+{
+  "ttft_ms": 1862.0,
+  "latency_ms": 4887.1,
+  "decode_tokens_per_s": 49.3,
+  "throughput_tokens_per_s": 122.8,
+  "model": "custom",
+  "known_model": false,
+  "warnings": [
+    "this model file was not benchmarked; the estimate relies on its descriptors only",
+    "n_params_m=3821.1 is outside the benchmarked range [361.82, 3212.75]",
+    "n_vocab=32064 is outside the benchmarked range [49152, 256000]",
+    "above the benchmarked range the tree models inside the estimators stop growing with the input, so real times are probably longer"
+  ]
+}
+```
+
+**Which model can answer this request within 3 seconds?**
+
+```bash
+curl -s -X POST http://localhost:8080/recommend -H "Content-Type: application/json" -d '{"prompt_tokens": 800, "output_tokens": 150, "concurrency": 4, "max_latency_ms": 3000}'
+```
+
+(answer shortened: the first 2 of 28 candidates; 22 of the 28 meet the target, and they come first)
+
+```json
+{
+  "recommended": "qwen2.5-1.5b-instruct-q8_0.gguf",
+  "candidates": [
+    {
+      "ttft_ms": 858.2,
+      "latency_ms": 2049.9,
+      "decode_tokens_per_s": 125.0,
+      "throughput_tokens_per_s": 292.7,
+      "model": "qwen2.5-1.5b-instruct-q8_0.gguf",
+      "base_model": "qwen2.5-1.5b",
+      "quant": "Q8_0",
+      "n_params_m": 1777.09,
+      "bits_per_weight": 8.502,
+      "file_size_mib": 1806.8,
+      "meets_target": true
+    },
+    {
+      "ttft_ms": 830.0,
+      "latency_ms": 2100.2,
+      "decode_tokens_per_s": 117.3,
+      "throughput_tokens_per_s": 285.7,
+      "model": "qwen2.5-1.5b-q6_k.requant.gguf",
+      "base_model": "qwen2.5-1.5b",
+      "quant": "Q6_K",
+      "n_params_m": 1777.09,
+      "bits_per_weight": 6.565,
+      "file_size_mib": 1396.3,
+      "meets_target": true
+    }
+  ],
+  "warnings": []
+}
+```
+
+Invalid input (for example a concurrency above the 8 slots of the benchmarked server, a request
+that does not fit into the 4096-token context, or a field the API does not know) is rejected with
+HTTP 422 and a message that says why.  A request body above 16 KB is rejected with HTTP 413.
+
+## Tests and CI
+
+```bash
+uv run pytest
+```
+
+| tests | what they protect |
+|---|---|
+| `tests/test_data.py`, `test_features.py`, `test_modeling.py` | cleaning rules, feature engineering, validation splits and every model family, on small synthetic data |
+| `tests/test_benchmark_helpers.py` | the slot mapping of the benchmark harness |
+| `tests/test_api.py` | the service contract: status codes, validation errors (unknown fields, NaN and infinity, oversized bodies), warnings, monotonic behaviour (longer answers and bigger models are slower) |
+| `tests/test_model_quality.py` | a **quality gate**: the build fails if a retrained model is worse on unseen request shapes than the limits in the file |
+| `tests/test_repository.py` | the repository is consistent: every file this README relies on exists, no document has unfinished text, the notebook is committed with the outputs of one complete run, and the shipped model is the one the notebook selected, with the same test error |
+
+GitHub Actions (`.github/workflows/ci.yml`) installs the locked dependencies, checks that
+`requirements.txt` is the export of `uv.lock`, runs the linter and the tests on the committed model,
+retrains the model from the committed data and runs the tests again (including the quality gate).
+A second job builds the Docker image on arm64 and on amd64 and runs the smoke test against the
+running container.
+
+## Limitations and next steps
+
+* **One machine.**  All numbers come from one Apple M4 Max with llama.cpp's Metal backend.  The
+  method carries over to other hardware, the numbers do not: on another machine the benchmark has to
+  be run again (`data/README.md` says how), ideally with hardware descriptors as additional features.
+* **Small models only.**  The largest benchmarked model has 3.2 billion parameters, the smallest 0.36.
+* **Synthetic load.**  A batch consists of identical requests that arrive at the same instant.  Real
+  traffic mixes request shapes and arrival times; modelling queueing on top of these predictions is the
+  natural next step.
+* **Adjacent slots.**  llama-server can only batch requests that sit in slots with consecutive ids.
+  The benchmark pins request *i* to slot *i*, so the predictions describe requests that share one
+  forward pass per token.  A server that chooses its slots itself (the default: least recently used)
+  ends up with scattered slots some of the time (19 % of the batches with 2 or 4 requests in a first,
+  unpinned benchmark run), and generation is then 1.7 to 3 times slower (notebook, section 2.4).  To
+  get the predicted numbers in production, pin `id_slot` in the request or start the server with no
+  more slots than there are concurrent requests.
+* **What the server did just before is not an input.**  Slot layout is the largest reason why two
+  measurements of the same request differ, but not the only one.  Two more were found and measured
+  (notebook, section 2.6), and a caller cannot know either of them in advance:
+  * llama-server keeps a host-memory prompt cache (`--cache-ram`, 8 GiB by default).  Before it starts
+    on new requests, it saves what its slots still hold from the previous ones.  The wait depends on
+    the *previous* batch, not on the current one (median 4.3 ms and 90th percentile
+    21.7 ms in the benchmark, but 81 ms in the median after a batch that left more than
+    1 GB of state, and up to 2.0 s in single cases) and is part of the measured time to
+    first token.  The cache also costs memory, and more than its limit suggests: in the server runs
+    that filled it, the memory footprint of the server ended a median 3.5 GB above "key/value cache +
+    8 GiB".  A deployment that never reuses prompts can switch the cache off with `--cache-ram 0`: in
+    a control experiment that removed the wait and about two thirds of the footprint.
+  * In the first seconds after a server start, requests are faster than later in the same run: by
+    7 to 8 % in the first three seconds over all models, and in the first six seconds by 10 %
+    (latency) and 20 % (time to first token) for the models above 2 billion parameters.  Why is not
+    established.
+
+  The benchmark shuffles the request shapes in every server run (the four runs that were measured
+  again share one order), so both act as noise, not as bias.  They are part of the reason why two
+  measurements of the same request differ about twice as much in the time to first token
+  (8.9 % in the median) as in the latency (4.5 %).
+* **Run-to-run shift.**  Two server runs of the same model file differ as a whole by
+  2.0 % in the median and by more than 5.9 % in one case out of ten.
+  These numbers describe the data as published: 4 of the 85 runs were faster or slower than both
+  other runs of their file by a factor of 1.10 or more (9 to 23 %) and were measured again (see
+  [data/README.md](data/README.md)).  That replacement helped the reported errors a little: trained
+  on the benchmark as it was first measured, the models reach 6.1 % and 12.8 % on the same test
+  shapes instead of 5.8 % and 12.7 % (notebook, section 6).  The recorded CPU load does not explain
+  the shifts.  The temperature of the machine and other users of the GPU are not ruled out, and
+  neither is an input of the model.  Test shapes never share a server run with training shapes, so
+  the test error contains this shift, while the cross-validated error mostly does not.
+* **Seven base models.**  That is enough to learn how latency depends on the request shape, but few
+  for learning how it depends on the architecture.  For a base model that was never benchmarked the
+  error grows to 17.7 % (latency) and 28.1 % (time to first token), for a new quantization of a known
+  base model to 10.7 % and 14.2 % (notebook, section 7).
+* **No extrapolation.**  The tree models stop growing above the benchmarked ranges (prompts up to
+  about 3000 tokens, outputs up to about 380, models up to 3.2 billion parameters), so estimates
+  beyond them are probably too low.  The service answers anyway and says so in its `warnings`.
+* **Speed only.**  The project predicts how fast a model answers, not how well.  A router would
+  combine these predictions with a quality score per model.

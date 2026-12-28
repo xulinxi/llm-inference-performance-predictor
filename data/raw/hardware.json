@@ -1,0 +1,21 @@
+{
+  "machine": "Mac16,5",
+  "chip": "Apple M4 Max",
+  "cpu_cores": 16,
+  "performance_cores": 12,
+  "memory_gb": 48,
+  "os": "macOS 26.6.2",
+  "llama_cpp": [
+    "version: 1.1.1 (build 12977, commit 1579b0254)",
+    "built with AppleClang 21.0.0.21000401 for Darwin arm64"
+  ],
+  "backend": "Metal (all layers offloaded, -ngl 99)",
+  "server_slots": 8,
+  "ctx_per_slot": 4096,
+  "extra_server_args": "-t 2",
+  "quiet_gate": "wait (up to 120 s) while other processes use more than 10% of the performance cores",
+  "power": [
+    "Now drawing from 'AC Power'"
+  ],
+  "slot_layout": "adjacent"
+}

@@ -1,0 +1,4 @@
+# Text files are stored and checked out with Unix line ends on every platform, so the shell
+# scripts and the data files are byte for byte the same for everybody.
+* text=auto eol=lf
+*.joblib binary

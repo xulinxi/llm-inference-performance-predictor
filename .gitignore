@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local model files are large and never committed (see benchmark/prepare_models.py)
+*.gguf
+*.part
+
+# Benchmark server logs are noisy and not needed to reproduce the analysis
+data/raw/server_logs/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local environment files
+.env

@@ -1,0 +1,59 @@
+{
+  "metrics": {
+    "latency_ms": {
+      "model": "hybrid (mechanistic x xgboost)",
+      "cv_unseen_shapes": {
+        "mape": 6.8551472695702085,
+        "median_ape": 5.0185535085372965,
+        "p90_ape": 14.728970234955366,
+        "within_20pct": 95.78373015873017,
+        "rmsle": 0.09880710999504794
+      },
+      "test_unseen_shapes": {
+        "mape": 5.816368668344122,
+        "median_ape": 4.2784884760231465,
+        "p90_ape": 13.200523710688193,
+        "within_20pct": 97.61904761904762,
+        "rmsle": 0.0783006352007109
+      }
+    },
+    "ttft_ms": {
+      "model": "xgboost",
+      "cv_unseen_shapes": {
+        "mape": 14.033871887316872,
+        "median_ape": 10.736908663871507,
+        "p90_ape": 29.979914824213083,
+        "within_20pct": 77.08333333333334,
+        "rmsle": 0.2173568087150577
+      },
+      "test_unseen_shapes": {
+        "mape": 12.66961289849126,
+        "median_ape": 9.377425623032522,
+        "p90_ape": 27.751823071648687,
+        "within_20pct": 80.95238095238095,
+        "rmsle": 0.18393386085406113
+      }
+    }
+  },
+  "metadata": {
+    "trained_at": "2026-12-26T06:59:54-0500",
+    "n_batches": 3024,
+    "n_model_files": 28,
+    "n_request_shapes": 108,
+    "benchmark": {
+      "chip": "Apple M4 Max",
+      "memory_gb": 48,
+      "os": "macOS 26.6.2",
+      "backend": "Metal (all layers offloaded, -ngl 99)",
+      "server_slots": 8,
+      "ctx_per_slot": 4096,
+      "extra_server_args": "-t 2",
+      "slot_layout": "adjacent",
+      "llama_cpp": "version: 1.1.1 (build 12977, commit 1579b0254)"
+    },
+    "python": "3.12.11",
+    "scikit_learn": "1.10.0",
+    "xgboost": "3.5.0",
+    "numpy": "2.5.5"
+  }
+}
