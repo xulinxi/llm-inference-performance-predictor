@@ -356,8 +356,32 @@ The same image runs unchanged on AWS Lambda: the
 
 The service is deployed on **AWS Lambda** as a container image, behind a public **Lambda function URL**.
 
-**Live URL:** *the service is not deployed yet; the URL and the output of the smoke test against it are
-added here after the deployment.*
+**Live URL:** <https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/>
+(interactive documentation at
+[`/docs`](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/docs)).  The
+deployment is kept until the end of the peer review, 25 January 2027.
+
+```bash
+curl -s -X POST https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/predict -H "Content-Type: application/json" -d '{"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 150, "concurrency": 4}'
+```
+
+```json
+{"ttft_ms":770.9,"latency_ms":1989.6,"decode_tokens_per_s":122.3,"throughput_tokens_per_s":301.6,"model":"qwen2.5-1.5b-instruct-q4_k_m.gguf","known_model":true,"warnings":[]}
+```
+
+Output of `python3 deploy/smoke_test.py <url>` right after the deployment on 28 December 2026 (the
+first request includes the cold start of the container, about 16 seconds; later requests take 0.2
+to 0.5 seconds from my machine):
+
+```text
+GET  /health       15845 ms  {'status': 'ok', 'trained_at': '2026-12-26T06:59:54-0500', 'models_in_catalog': 28, ...}
+GET  /models         339 ms  28 benchmarked model files
+POST /predict        392 ms  {'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4}
+      -> {'ttft_ms': 553.3, 'latency_ms': 1496.2, 'decode_tokens_per_s': 158.0, 'throughput_tokens_per_s': 401.0, 'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'known_model': True, 'warnings': []}
+POST /recommend      478 ms  {'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4, 'max_latency_ms': 3000}
+      -> recommended qwen2.5-1.5b-instruct-q8_0.gguf, 22 of 28 models meet the target
+smoke test passed
+```
 
 Why Lambda: the model is small and predictions take milliseconds, the traffic is sporadic, and Lambda
 scales to zero, so the deployment costs practically nothing when nobody uses it (the only fixed cost is
