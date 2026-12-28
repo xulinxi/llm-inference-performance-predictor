@@ -283,4 +283,4 @@ commands above use a folder of their own.  The notebook always reads the publish
 and `data/experiments/`, not your folder.
 
 Model files are downloaded from Hugging Face and are not redistributed here; each model comes with its
-own license.
+own license.  The data in this folder is licensed under CC BY 4.0, see [`LICENSE`](LICENSE).

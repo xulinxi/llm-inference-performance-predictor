@@ -40,6 +40,7 @@ flowchart LR
 8. [API](#api)
 9. [Tests and CI](#tests-and-ci)
 10. [Limitations and next steps](#limitations-and-next-steps)
+11. [License](#license)
 
 ## The problem
 
@@ -215,6 +216,7 @@ What else the notebook shows:
 
 ```
 ├── README.md
+├── LICENSE                   MIT license for the code and the trained model
 ├── notebook.ipynb            data checks, EDA, model comparison, tuning, selection, feature importance
 ├── train.py                  trains the selected model and writes models/latency_model.joblib
 ├── predict.py                FastAPI prediction service
@@ -226,6 +228,7 @@ What else the notebook shows:
 ├── models/                   trained model, its evaluation numbers and the comparison of all model families
 ├── data/
 │   ├── README.md             data dictionary and collection method
+│   ├── LICENSE               CC BY 4.0 license for the benchmark data
 │   ├── raw/                  the benchmark (committed)
 │   └── experiments/          side experiments on measurement conditions (threads, noisy neighbours, slot layout, prompt cache)
 ├── benchmark/                the tools that produced the data; the notebook and train.py read only models.json (the list of model files) from it
@@ -608,3 +611,9 @@ running container.
   beyond them are probably too low.  The service answers anyway and says so in its `warnings`.
 * **Speed only.**  The project predicts how fast a model answers, not how well.  A router would
   combine these predictions with a quality score per model.
+
+## License
+
+The code and the trained model are released under the [MIT License](LICENSE).  The benchmark data in
+`data/` is released under [CC BY 4.0](data/LICENSE): use it for anything, with credit.  The model files
+that were benchmarked are not redistributed here and keep their own licenses.
