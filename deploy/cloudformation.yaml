@@ -31,8 +31,24 @@ Parameters:
       -1 sets no limit.  AWS only accepts a limit that leaves 100 unreserved executions in the account,
       so accounts with a small quota have to keep -1.
 
+  GitHubRepository:
+    Type: String
+    Default: ""
+    Description: >
+      "owner/name" of the GitHub repository whose workflow may deploy new images (retrain.yml).
+      Empty creates no deployment role.
+  CreateGitHubOidcProvider:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: >
+      An AWS account holds one identity provider for GitHub Actions.  "true" creates it here,
+      "false" expects that it exists already.
+
 Conditions:
   DeployService: !Not [!Equals [!Ref ImageUri, ""]]
+  GitHubDeploys: !And [!Condition DeployService, !Not [!Equals [!Ref GitHubRepository, ""]]]
+  CreateOidcProvider: !And [!Condition GitHubDeploys, !Equals [!Ref CreateGitHubOidcProvider, "true"]]
   LimitConcurrency: !Not [!Equals [!Ref MaxConcurrency, -1]]
 
 Resources:
@@ -164,10 +180,70 @@ Resources:
       Principal: "*"
       InvokedViaFunctionUrl: true    # only through the URL, not through the Lambda API
 
+  # Continuous deployment without stored keys: a workflow of the repository above, running on its main
+  # branch, exchanges its GitHub identity token for short-lived credentials of GitHubDeployRole.
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidcProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Condition: GitHubDeploys
+    Properties:
+      RoleName: !Sub ${ServiceName}-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - CreateOidcProvider
+                - !Ref GitHubOidcProvider
+                - !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                # only this repository, only its main branch: no pull request and no fork gets in
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepository}:ref:refs/heads/main
+      Policies:
+        - PolicyName: push-image-and-update-function-code   # nothing else: no IAM, no CloudFormation, no data
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken           # has no resource level
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:CompleteLayerUpload
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:PutImage
+                  - ecr:UploadLayerPart
+                Resource: !GetAtt Repository.Arn
+              - Effect: Allow
+                Action:
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                  - lambda:UpdateFunctionCode
+                Resource: !GetAtt Function.Arn
+
 Outputs:
   RepositoryUri:
     Description: Push the container image here.
     Value: !GetAtt Repository.RepositoryUri
+  GitHubDeployRoleArn:
+    Condition: GitHubDeploys
+    Description: Role that the retraining workflow assumes to deploy (repository secret AWS_DEPLOY_ROLE_ARN).
+    Value: !GetAtt GitHubDeployRole.Arn
   ServiceUrl:
     Condition: DeployService
     Description: Public base URL of the prediction service.

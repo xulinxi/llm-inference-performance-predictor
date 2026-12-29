@@ -8,6 +8,15 @@ llama.cpp, served with FastAPI, packaged with Docker and deployed on AWS Lambda.
 
 Capstone 2 project of the [DataTalks.Club Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp), 2026 cohort.
 
+**Try it.**  The service is live: [prediction page](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/) ·
+[dashboard](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/dashboard) ·
+[API documentation](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/docs).
+The first request after a pause takes 6 to 16 seconds (cold start), later ones a fraction of a second.
+
+| Prediction page: estimate, explanation, model comparison | Dashboard: accuracy, monitoring, live requests |
+|---|---|
+| [![prediction page](docs/img/predict.png)](docs/img/predict.png) | [![dashboard](docs/img/dashboard.png)](docs/img/dashboard.png) |
+
 ```mermaid
 flowchart LR
     subgraph offline["Offline: benchmark and training"]
@@ -24,8 +33,11 @@ flowchart LR
         artifact --> api["predict.py<br/>FastAPI"]
         api --> image["Docker image"]
         image --> lambda["AWS Lambda<br/>+ function URL"]
+        lambda --> table[("DynamoDB<br/>recent requests")]
     end
     client(["capacity planner,<br/>request router"]) -- "POST /predict, /recommend" --> lambda
+    person(["person in a browser"]) -- "web page, dashboard" --> lambda
+    actions["GitHub Actions<br/>CI, release gate,<br/>daily check, retraining"] -. "checks" .-> lambda
 ```
 
 ## Contents
@@ -235,6 +247,7 @@ What else the notebook shows:
 │   ├── raw/                  the benchmark (committed)
 │   └── experiments/          side experiments on measurement conditions (threads, noisy neighbours, slot layout, prompt cache)
 ├── benchmark/                the tools that produced the data; the notebook and train.py read only models.json (the list of model files) from it
+├── docs/img/                 screenshots of the two pages, shown at the top of this README
 ├── web/                      the web page and the dashboard served by predict.py (plain HTML and JavaScript)
 ├── monitoring/               drift.py: input drift (PSI) and prediction quality on fresh measurements
 ├── experiments/              track_mlflow.py: logs the model comparison to MLflow
@@ -413,7 +426,8 @@ Everything is defined in one CloudFormation stack, [`deploy/cloudformation.yaml`
 | Lambda function | runs the image (arm64, 1 GB memory, 30 s timeout) |
 | Lambda function URL | public HTTPS endpoint, no authentication, so that reviewers can call it |
 | two Lambda permissions | allow anyone to invoke the function through its URL, and only through the URL |
-| IAM role | lets the function write its own logs and nothing else |
+| IAM role (GitHub deployments, optional) | lets the retraining workflow push an image and update the function code; only with `GITHUB_REPOSITORY` set |
+| IAM role | lets the function write its own logs and add and read its own request records, nothing else |
 | CloudWatch log group | function logs, kept for 14 days |
 | DynamoDB table | the recent `/predict` requests behind the dashboard's live panel; billed per request, items expire after 30 days |
 
@@ -581,7 +595,7 @@ Two more workflows run on a schedule:
 | workflow | when | what it does |
 |---|---|---|
 | `monitor.yml` | every day, and on request | calls `scripts/check_live_service.py` against the deployed service: fails, and GitHub then e-mails the repository owner, when the service is down or when more than 20 % of the recent requests were outside the range the models were trained on |
-| `retrain.yml` | when the benchmark data, the model configuration or the modelling code changes; monthly; on request | trains a candidate next to the committed model, runs the release gate against the committed model and against the model that is live, runs all tests on the candidate and keeps it as a build artifact |
+| `retrain.yml` | when the benchmark data, the model configuration or the modelling code changes; monthly; on request | trains a candidate next to the committed model, runs the release gate against the committed model and against the model that is live, runs all tests on the candidate and keeps it as a build artifact; then deploys it (see below), except on the monthly run |
 
 **Release gate (`scripts/release_gate.py`).**  A candidate passes when its error on unseen request
 shapes, on the test set and in cross-validation, for both targets, is at most 5 % (relative) above
@@ -590,11 +604,31 @@ the comparison with what is in service.  Tried on two real trainings: a retraini
 configuration passes (5.82 % against 5.82 %), a configuration cut down to 8 trees is blocked (16.6 %
 against a limit of 6.1 %).
 
-What the automation does not do, on purpose: `retrain.yml` stops at "candidate ready".  It neither
-commits the model nor deploys it; replacing the shipped model stays a reviewed step.  And
-`monitor.yml` watches the inputs only: it reports the PSI of the recent requests but does not fail
-on it by default, because a demo that people try by hand never looks like the benchmark's request
-mix, and it cannot judge prediction quality, which needs measured times.
+**Continuous deployment.**  When a candidate has passed the gate and the tests, and the run was
+started by a change of the data or the modelling code (or by hand with "deploy" ticked), the `deploy`
+job of `retrain.yml` builds the image with the candidate, updates the Lambda function, runs the smoke
+test against the live URL and puts the previous image back if that test fails.  There are no AWS keys
+in GitHub: the job exchanges its GitHub identity token (OIDC) for one-hour credentials of a role that
+only this repository's `main` branch can assume, and that role can push to the one image repository
+and update the code of the one function, nothing else (`GitHubDeployRole` in
+[`deploy/cloudformation.yaml`](deploy/cloudformation.yaml)).  To set it up in your own account:
+
+```bash
+GITHUB_REPOSITORY=<owner>/<repository> CREATE_GITHUB_OIDC_PROVIDER=true ./deploy/deploy.sh
+gh secret set AWS_DEPLOY_ROLE_ARN --body "$(aws cloudformation describe-stacks --stack-name llm-perf-predictor \
+  --query "Stacks[0].Outputs[?OutputKey=='GitHubDeployRoleArn'].OutputValue" --output text)"
+```
+
+Limits of the automation, on purpose or not yet done:
+
+* The monthly run stops at "candidate ready": with unchanged data it would only swap the live model
+  for an equivalent one.
+* The workflow does not commit the candidate.  After an automatic deployment the live model is newer
+  than `models/` in this repository; the dashboard of the service shows when the live model was
+  trained, and the candidate is kept as a build artifact for 30 days.
+* `monitor.yml` watches the inputs only: it reports the PSI of the recent requests but does not fail
+  on it by default, because a demo that people try by hand never looks like the benchmark's request
+  mix, and it cannot judge prediction quality, which needs measured times.
 
 ## Web page, dashboard, explanations, monitoring, experiment tracking
 

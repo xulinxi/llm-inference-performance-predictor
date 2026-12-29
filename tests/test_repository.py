@@ -21,7 +21,7 @@ def test_documents_have_no_unfilled_placeholders(document):
     "data/experiments/side_experiments.csv", "data/experiments/slot_layout.csv", "data/experiments/prompt_cache.csv",
     "data/experiments/rejected_runs.csv",
     "deploy/cloudformation.yaml", "deploy/deploy.sh", "deploy/teardown.sh", "deploy/smoke_test.py",
-    "web/index.html", "web/dashboard.html", "web/style.css", "web/dashboard.json", "perf_predictor/explain.py",
+    "docs/img/predict.png", "docs/img/dashboard.png", "web/index.html", "web/dashboard.html", "web/style.css", "web/dashboard.json", "perf_predictor/explain.py",
     "perf_predictor/activity.py",
     "monitoring/drift.py", "scripts/build_dashboard_data.py", "scripts/release_gate.py", "scripts/check_live_service.py", "experiments/track_mlflow.py",
 ])

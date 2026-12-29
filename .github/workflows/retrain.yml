@@ -4,8 +4,17 @@ name: Retrain and gate
 # and keeps the result as a release candidate.  Runs when the benchmark data or the model
 # configuration changes, on the first day of every month, and on request.
 #
-# The workflow stops at "candidate ready".  It does not commit the model and does not deploy:
-# shipping a model stays a reviewed step (replace models/, re-run the notebook checks, deploy.sh).
+# A candidate that passed is then deployed, when the run was started by a change of the data or the
+# code, or by hand with "deploy" ticked.  The monthly run only produces the candidate: with unchanged
+# data it would replace the live model by an equivalent one for no gain.
+#
+# Deployment uses no stored keys.  The job exchanges its GitHub identity token for short-lived
+# credentials of an AWS role (deploy/cloudformation.yaml, GitHubDeployRole) that can push to the one
+# image repository and update the code of the one function, nothing else.  After the update the smoke
+# test runs against the live URL; if it fails, the previous image is put back.
+#
+# The workflow does not commit the candidate: after an automatic deployment the live model is newer
+# than models/ in the repository, and the dashboard of the service says which one it is.
 
 on:
   push:
@@ -14,6 +23,11 @@ on:
   schedule:
     - cron: "23 6 1 * *"
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the candidate if it passes the gate
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,3 +65,53 @@ jobs:
             candidate/
             web/dashboard.json
           retention-days: 30
+
+  deploy:
+    needs: retrain
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+    runs-on: ubuntu-24.04-arm          # Lambda runs arm64: build natively
+    timeout-minutes: 20
+    concurrency: deploy-live-service   # never two deployments at once
+    permissions:
+      contents: read
+      id-token: write                  # the GitHub identity token that AWS exchanges for credentials
+    env:
+      AWS_REGION: us-east-1
+      SERVICE_NAME: llm-perf-predictor
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put the gated candidate in place of the committed model
+        uses: actions/download-artifact@v8
+        with:
+          name: model-candidate
+          path: artifact
+      - run: |
+          cp artifact/candidate/latency_model.joblib artifact/candidate/metrics.json models/
+          cp artifact/web/dashboard.json web/dashboard.json
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Build the image and push it
+        id: image
+        run: |
+          previous="$(aws lambda get-function --function-name "$SERVICE_NAME" --query Code.ImageUri --output text)"
+          repository="${previous%%:*}"
+          image="$repository:gha-${{ github.run_id }}-${{ github.run_attempt }}"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${repository%%/*}"
+          docker buildx build --platform linux/arm64 --provenance=false --tag "$image" --push .
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+      - name: Update the function
+        run: |
+          aws lambda update-function-code --function-name "$SERVICE_NAME" --image-uri "${{ steps.image.outputs.image }}" --query LastUpdateStatus --output text
+          aws lambda wait function-updated-v2 --function-name "$SERVICE_NAME"
+      - name: Smoke test against the live service
+        run: python3 deploy/smoke_test.py "$SERVICE_URL"
+      - name: Roll back to the previous image if the smoke test failed
+        if: failure() && steps.image.outputs.previous != ''
+        run: |
+          aws lambda update-function-code --function-name "$SERVICE_NAME" --image-uri "${{ steps.image.outputs.previous }}" --query LastUpdateStatus --output text
+          aws lambda wait function-updated-v2 --function-name "$SERVICE_NAME"
+          echo "### Rolled back to the previous image" >> "$GITHUB_STEP_SUMMARY"

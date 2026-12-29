@@ -11,12 +11,17 @@
 #   AWS_REGION        region to deploy to (default us-east-1)
 #   SERVICE_NAME      name of the stack, the image repository and the function (default llm-perf-predictor)
 #   MAX_CONCURRENCY   upper limit for concurrent executions of the public function (default -1: no limit)
+#   GITHUB_REPOSITORY "owner/name": also create the role that lets this repository's retraining workflow
+#                     deploy (default: none).  Add CREATE_GITHUB_OIDC_PROVIDER=true if the AWS account
+#                     has no identity provider for GitHub Actions yet.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 REGION="${AWS_REGION:-us-east-1}"
 SERVICE="${SERVICE_NAME:-llm-perf-predictor}"
 MAX_CONCURRENCY="${MAX_CONCURRENCY:--1}"
+GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-}"
+CREATE_GITHUB_OIDC_PROVIDER="${CREATE_GITHUB_OIDC_PROVIDER:-false}"
 TEMPLATE="deploy/cloudformation.yaml"
 TAG="$(date -u +%Y%m%d-%H%M%S)"
 
@@ -72,7 +77,8 @@ docker buildx build --platform linux/arm64 --provenance=false --tag "$IMAGE_URI"
 echo "==> deploying the service"
 aws cloudformation deploy --region "$REGION" --stack-name "$SERVICE" --template-file "$TEMPLATE" \
   --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset \
-  --parameter-overrides "ServiceName=$SERVICE" "ImageUri=$IMAGE_URI" "MaxConcurrency=$MAX_CONCURRENCY"
+  --parameter-overrides "ServiceName=$SERVICE" "ImageUri=$IMAGE_URI" "MaxConcurrency=$MAX_CONCURRENCY" \
+    "GitHubRepository=$GITHUB_REPOSITORY" "CreateGitHubOidcProvider=$CREATE_GITHUB_OIDC_PROVIDER"
 
 SERVICE_URL="$(stack_output ServiceUrl)"
 echo "==> service URL: $SERVICE_URL"
