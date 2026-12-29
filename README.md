@@ -453,23 +453,24 @@ curl -s -X POST https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on
 {"ttft_ms":796.5,"latency_ms":1989.6,"decode_tokens_per_s":124.9,"throughput_tokens_per_s":301.6,"model":"qwen2.5-1.5b-instruct-q4_k_m.gguf","known_model":true,"warnings":[]}
 ```
 
-Output of `python3 deploy/smoke_test.py <url>` after the deployment of 29 December 2026, 08:03 US
+Output of `python3 deploy/smoke_test.py <url>` after the deployment of 29 December 2026, 16:16 US
 Eastern (this run met a warm container; the first request after a pause includes the cold start, about
-6 seconds; the `/health` line is shortened here):
+4 to 6 seconds; the `/health` line is shortened here):
 
 ```text
-GET  /health         155 ms  {'status': 'ok', 'trained_at': '2026-12-29T01:20:25-0500', 'models_in_catalog': 28, ...}
-GET  /version        128 ms  model file c1d67d832fb4e4c5, build {'source': 'deploy/deploy.sh', 'commit': '4290fe01cc5545be50c8b48e9be14e0db2bb00e4', 'image_tag': '20261229-130306'}
-GET  /models         154 ms  28 benchmarked model files
-POST /predict        188 ms  {'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4}
+GET  /health         174 ms  {'status': 'ok', 'trained_at': '2026-12-29T01:20:25-0500', 'models_in_catalog': 28, ...}
+GET  /version        174 ms  model file c1d67d832fb4e4c5, build {'source': 'deploy/deploy.sh', 'commit': 'c788d2e60e2494973e97c9775c8652ec2e382d57', 'image_tag': '20261229-211547'}
+GET  /models         219 ms  28 benchmarked model files
+POST /predict        227 ms  {'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4}
       -> {'ttft_ms': 595.0, 'latency_ms': 1496.2, 'decode_tokens_per_s': 165.3, 'throughput_tokens_per_s': 401.0, 'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'known_model': True, 'warnings': []}
-POST /explain        181 ms  latency = 1938 ms baseline x 20 factors; largest: bits_per_weight x 0.77
-GET  /               157 ms  web page, 13030 characters
-GET  /dashboard      139 ms  web page, 13296 characters
-GET  /dashboard.json 155 ms  numbers of the model trained 2026-12-29T01:20:25-0500
-GET  /activity       142 ms  52 recent requests, stored in: DynamoDB table
-POST /recommend      141 ms  {'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4, 'max_latency_ms': 3000}
+POST /explain        200 ms  latency = 1938 ms baseline x 20 factors; largest: bits_per_weight x 0.77
+GET  /               180 ms  web page, 13030 characters
+GET  /dashboard      223 ms  web page, 20920 characters
+GET  /dashboard.json 187 ms  numbers of the model trained 2026-12-29T01:20:25-0500
+GET  /activity       174 ms  107 recent requests, stored in: DynamoDB table
+POST /recommend      193 ms  {'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4, 'max_latency_ms': 3000}
       -> recommended qwen2.5-1.5b-instruct-q8_0.gguf, 22 of 28 models meet the target
+GET  /service        162 ms  12 API requests in 24 hours, 0 server errors, response time median 30.7 ms over 11; alerts: none
 smoke test passed
 ```
 
@@ -825,7 +826,7 @@ alert of the daily check (`scripts/check_live_service.py`, `monitor.yml`):
 | alert | rule | why this rule |
 |---|---|---|
 | server errors | 3 or more answers with a 5xx status in 24 hours; or, with 20 or more requests, more than 5 % of them | the service validates its input, so a 5xx is a defect or a failing dependency, never the caller's mistake; a count works when traffic is too low for a share to mean anything |
-| slow answers | 95th percentile of the response time above 250 ms, over 20 or more requests | a warm request takes about 0.2 s seen from outside, of which about 0.1 s is opening the connection (15 warm requests timed on 29 December 2026), so 250 ms inside the service alone means something changed; the limit was set from these outside timings and is to be tightened once the service has recorded its own |
+| slow answers | 95th percentile of the response time above 250 ms, over 20 or more requests | the first 23 requests the deployed service recorded (29 December 2026) took 31 ms in the median and 41 ms at the 95th percentile, 48 ms at most; the limit is six times that, far enough not to fire on an ordinary slow moment and close enough to catch a dependency that starts to hang |
 
 What does *not* alert, by design: a 4xx answer (the service refused an invalid request, which is it
 working), a period with too few requests to state a share or a percentile, and the first request of
