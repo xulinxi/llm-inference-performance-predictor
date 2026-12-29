@@ -75,6 +75,10 @@ IMAGE_URI="$REPOSITORY_URI:$TAG"
 #    multi-manifest images that BuildKit produces when provenance is enabled.
 echo "==> building and pushing $IMAGE_URI"
 aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "${REPOSITORY_URI%%/*}"
+COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+[ -z "$(git status --porcelain 2>/dev/null)" ] || COMMIT="$COMMIT+local-changes"
+printf '{"source": "deploy/deploy.sh", "commit": "%s", "image_tag": "%s"}\n' "$COMMIT" "$TAG" > build_info.json
+trap 'rm -f build_info.json' EXIT
 docker buildx build --platform linux/arm64 --provenance=false --tag "$IMAGE_URI" --push .
 
 # 3. Create or update the Lambda function, its role, log group and public URL.

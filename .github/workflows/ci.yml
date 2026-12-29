@@ -13,8 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: "0.7.19"
           enable-cache: true
@@ -32,10 +32,10 @@ jobs:
         run: uv run python -m monitoring.drift
       - name: Retrain the model from the committed benchmark data
         run: |
-          cp models/metrics.json "$RUNNER_TEMP/shipped-metrics.json"
+          cp web/dashboard.json "$RUNNER_TEMP/shipped-dashboard.json"
           uv run python train.py
       - name: Release gate (the retrained model must not be worse than the committed one)
-        run: uv run python scripts/release_gate.py --candidate models/metrics.json --baseline "$RUNNER_TEMP/shipped-metrics.json"
+        run: uv run python scripts/release_gate.py --candidate models/latency_model.joblib --baseline "$RUNNER_TEMP/shipped-dashboard.json"
       - name: Rebuild the dashboard numbers for the retrained model
         run: uv run python scripts/build_dashboard_data.py
       - name: The same tests on the retrained model (includes the model quality gate)
@@ -51,7 +51,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Build the service image
         # the base images come from public registries that sometimes answer 429 (rate limit): try three times
         run: |

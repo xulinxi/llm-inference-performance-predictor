@@ -1,9 +1,13 @@
 # LLM inference performance predictor
 
+[![CI](https://github.com/xulinxi/llm-inference-performance-predictor/actions/workflows/ci.yml/badge.svg)](https://github.com/xulinxi/llm-inference-performance-predictor/actions/workflows/ci.yml)
+
 **How long will this request take on my self-hosted LLM?**
 This project predicts the time to first token and the end-to-end latency of an LLM request *before it
 runs*, from the model file, its quantization and the shape of the request (prompt tokens, output
-tokens, number of concurrent requests).  The model is trained on a benchmark I measured myself with
+tokens, number of concurrent requests).  The output length is not known before a request runs, so it
+is an assumption of the caller: the request's `max_tokens` for the worst case, or the expected
+length ([details](#what-is-known-before-a-request-runs)).  The model is trained on a benchmark I measured myself with
 llama.cpp, served with FastAPI, packaged with Docker and deployed on AWS Lambda.
 
 Capstone 2 project of the [DataTalks.Club Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp), 2026 cohort.
@@ -56,6 +60,21 @@ flowchart LR
 12. [Related work](#related-work)
 13. [License](#license)
 
+**Where to find each evaluation criterion of the course:**
+
+| criterion | where |
+|---|---|
+| Problem description | [The problem](#the-problem), including [what is known before a request runs](#what-is-known-before-a-request-runs) |
+| EDA | [`notebook.ipynb`](notebook.ipynb), sections 2 (data checks, measurement noise) and 3 (distributions, relations to the targets); summary in [The data](#the-data) |
+| Model training (several models, tuning) | [`notebook.ipynb`](notebook.ipynb), sections 4 and 5: ten model families, 111 tuned configurations per target; summary in [Approach and results](#approach-and-results) |
+| Exporting the notebook to a script | [`train.py`](train.py), reads [`model_config.json`](model_config.json) written by the notebook |
+| Reproducibility | data committed in [`data/raw/`](data/raw); [Run it locally](#run-it-locally) from install to tests; CI retrains from scratch on every push |
+| Model deployment | [`predict.py`](predict.py) (FastAPI); [API](#api) |
+| Dependency and environment management | [`pyproject.toml`](pyproject.toml), [`uv.lock`](uv.lock), [`requirements.txt`](requirements.txt); [step 1](#1-install-the-dependencies-into-a-virtual-environment) |
+| Containerization | [`Dockerfile`](Dockerfile); [Docker](#docker) |
+| Cloud deployment | [Cloud deployment](#cloud-deployment): live URL, CloudFormation template, deploy script, output of the smoke test |
+| Beyond the criteria | tests, CI, release gate, continuous deployment with rollback, monitoring: [Tests and CI](#tests-and-ci); web page and dashboard: [section 10](#web-page-dashboard-explanations-monitoring-experiment-tracking) |
+
 ## The problem
 
 Teams that host their own LLMs have to answer the same questions again and again:
@@ -77,7 +96,7 @@ Given
 |---|---|
 | model file, or its descriptors (parameters, bits per weight, layers, hidden size, ...) | `qwen2.5-1.5b-instruct-q4_k_m.gguf` |
 | prompt tokens | 800 |
-| output tokens | 150 |
+| output tokens: the request's `max_tokens`, or the length the caller expects | 150 |
 | concurrency (identical requests sent together) | 4 |
 
 it predicts
@@ -93,6 +112,29 @@ take?" for one model and one request shape.  `POST /recommend` answers the routi
 request shape and a latency target, it returns every benchmarked model with its predicted times and a
 flag that says whether it meets the target, and recommends the largest, least compressed model that
 does (bigger models usually answer better, so you want the best model that is still fast enough).
+
+### What is known before a request runs
+
+The prompt length, the model file and the number of concurrent requests are known when a request
+arrives.  The number of output tokens is not: the model decides when to stop.  In the benchmark the
+output length was forced (the model had to write exactly that many tokens), which is what makes the
+measurements comparable, but a caller of the service has to put a number in.  Output tokens are also
+the strongest driver of latency, so this choice matters more than any other input:
+
+* **To check a latency target, send `max_tokens`.**  The estimate is then the time of the longest
+  answer the request allows, and "meets the target" in `POST /recommend` means "meets it even if the
+  model uses its whole budget".  A request without a token limit has no such bound.
+* **To estimate a typical time, send the length you expect**, for example the median answer length
+  of your application.  The estimate is then conditional on that guess, and the error figures in this
+  README do not include the error of the guess.
+* **To see both, send `output_tokens_low` as well.**  `POST /predict` then also returns
+  `latency_ms_low`, the estimate for the short answer, and [`latency_ms_low`, `latency_ms`] is the
+  range between the two lengths.
+
+The time to first token does not have this problem: the first token appears before any output
+exists (see [Limitations](#limitations-and-next-steps) for what the model nevertheless does with
+the output length).  Predicting the output length itself from the prompt is a separate problem and
+not part of this project.
 
 The predictions are for the machine the benchmark ran on (see [Limitations](#limitations-and-next-steps)).
 
@@ -147,12 +189,14 @@ with 5-fold cross-validation grouped by request shape on the first two sets.  A 
 would leak (every shape was measured on every model file) and report an error that is too low: 7.8 %
 instead of 13.5 % for the same XGBoost model.
 
-**Selection rule**, written down before the final benchmark was measured: the model with the lowest
-cross-validated MAPE wins; models within one percentage point of the best count as tied, and among
+**Selection rule.**  The model with the lowest cross-validated MAPE wins; models within one percentage point of the best count as tied, and among
 tied models the one with the lowest error on a *base model it has never seen* is chosen, because the
 service also accepts model files that were never benchmarked.  The test set plays no role in the
-choice: for both targets the table below holds a model with a lower test error than the selected one.
-(The history of this repository starts after the benchmark, so it cannot show when the rule was written.)
+choice, and this can be checked: the selection code (notebook, section 5.4) reads cross-validation
+numbers only, and for both targets the table below holds a model with a lower test error than the
+selected one.  (The notebook adds that the rule was written down before the final benchmark was
+measured.  The history of this repository starts after the benchmark and cannot show that, so the
+claim that matters is the checkable one.)
 
 **Metric.**  MAPE (mean absolute percentage error), because the targets span three orders of
 magnitude and a 50 ms miss means something very different for a 100 ms and a 10 s request.
@@ -183,6 +227,12 @@ hyper-parameters was tuned with it (111 configurations per target):
 | **hybrid (mechanistic x xgboost)** (selected for latency) | 11.8 % | 8.0 % | **5.8 %** | **4.3 %** |
 | hybrid, per-model base | 11.3 % | 8.2 % | 5.6 % | 4.0 % |
 | *what a perfect model would show (noise of the benchmark, see below)* | *12.6 %* | *6.3 %* | *5.3 %* | *3.2 %* |
+
+**How certain are these numbers?**  The test set has 1,008 rows but only 36 independent request shapes, and the errors within
+a shape are correlated.  Resampling whole shapes (bootstrap, 2,000 draws) gives 95 % intervals of
+**5.3 to 6.4 %** for the latency error of the selected model and **11.0 to 14.4 %** for the time to first
+token.  Differences between rows of the table that are smaller than this are not established by the
+table alone; the release gate therefore compares models shape by shape ([Tests and CI](#tests-and-ci)).
 
 The bold rows are the two selected models.  On request shapes they have never seen, the latency
 model is off by **5.8 %** on average (median 4.3 %, 97.6 % of the predictions within 20 % of the
@@ -240,6 +290,7 @@ What else the notebook shows:
 │   ├── features.py           feature engineering (identical at training and serving time)
 │   ├── modeling.py           metrics, grouped validation, model families
 │   ├── explain.py            per-prediction explanations (SHAP values of the trees, terms of the formula)
+│   ├── evaluation.py         error per held-out request shape, bootstrap intervals, paired comparison of two models
 │   └── activity.py           store of recent requests (memory or DynamoDB) and the drift index of the live panel
 ├── models/                   trained model, its evaluation numbers and the comparison of all model families
 ├── data/
@@ -251,8 +302,8 @@ What else the notebook shows:
 ├── docs/img/                 screenshots of the two pages, shown at the top of this README
 ├── web/                      the web page and the dashboard served by predict.py (plain HTML and JavaScript)
 ├── monitoring/               drift.py: input drift (PSI) and prediction quality on fresh measurements
-├── experiments/              track_mlflow.py: logs the model comparison to MLflow; calibration.py: how many measurements a new model needs
-├── scripts/                  build_dashboard_data.py (writes web/dashboard.json), release_gate.py, check_live_service.py
+├── experiments/              track_mlflow.py (model comparison in MLflow), calibration.py (measurements a new model needs), model_checks.py (batch tail, output length, spread over base models)
+├── scripts/                  build_dashboard_data.py (writes web/dashboard.json), release_gate.py, check_live_parity.py, check_live_service.py
 ├── tests/                    unit tests, API contract tests, model quality gate
 ├── deploy/                   AWS CloudFormation template, deploy / teardown scripts, smoke test
 ├── Dockerfile
@@ -375,6 +426,7 @@ python3 deploy/smoke_test.py http://localhost:8080
 The same image runs unchanged on AWS Lambda: the
 [AWS Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter) (one `COPY` line in the
 `Dockerfile`) translates Lambda invocations into HTTP requests for the web server inside the container.
+The service runs as an unprivileged user in the container and writes nothing to disk.
 
 ## Cloud deployment
 
@@ -465,10 +517,15 @@ To delete everything again (function, URL, role, logs and the image repository w
 | `GET /` | web page: prediction with its explanation, comparison of all models against a latency target, capacity and cost calculator |
 | `GET /dashboard` | web page: model quality, what drives the predictions, monitoring, and a live panel with the most recent requests |
 | `GET /activity` | the most recent `/predict` requests (at most 200) and their input drift against the training data |
+| `GET /version` | which model file (SHA-256) and which build are running; after an automatic deployment, the workflow run that built it |
 | `GET /docs` | interactive OpenAPI documentation |
 
 `POST /predict` takes either the name of a benchmarked model file (`model`) or, for a model that was
-never benchmarked, its descriptors (`model_descriptor`).  Both `POST` endpoints return `warnings`
+never benchmarked, its descriptors (`model_descriptor`).  `output_tokens` is the caller's assumption
+about the answer length (`max_tokens` for the worst case); with the optional `output_tokens_low` the
+answer also holds `latency_ms_low` for the short end of the range
+([why](#what-is-known-before-a-request-runs)).  All times are means over the concurrent requests of a
+batch.  Both `POST` endpoints return `warnings`
 whenever an input is outside the range the models were trained on.  Above that range the tree models
 stop growing with the input, so real times are probably longer than the estimate.
 
@@ -496,6 +553,30 @@ curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json
   "warnings": []
 }
 ```
+
+**A range of answer lengths.**  The answer may be anything between 40 tokens and the request's `max_tokens` of 300:
+
+```bash
+curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json" -d '{"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 300, "output_tokens_low": 40, "concurrency": 4}'
+```
+
+```json
+{
+  "ttft_ms": 779.5,
+  "latency_ms": 3074.6,
+  "decode_tokens_per_s": 130.3,
+  "throughput_tokens_per_s": 390.3,
+  "latency_ms_low": 1188.4,
+  "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "known_model": true,
+  "warnings": []
+}
+```
+
+The request takes between 1.2 and 3.1 seconds, depending on how long the answer turns out to be; a
+3-second target is only safe with a lower `max_tokens`.  (The estimate of the time to first token
+differs slightly from the first example, although only the output length changed: see
+[Limitations](#limitations-and-next-steps).)
 
 **A model that was never benchmarked**, described by seven numbers: `n_params_m`, `bits_per_weight` and `n_vocab` as llama-server reports them for the loaded file (`/v1/models`), the other four from the header of the model file.  `GET /docs` defines each of them, and `GET /models` shows the values of the benchmarked files.
 
@@ -578,7 +659,8 @@ uv run pytest
 | `tests/test_data.py`, `test_features.py`, `test_modeling.py` | cleaning rules, feature engineering, validation splits and every model family, on small synthetic data |
 | `tests/test_benchmark_helpers.py` | the slot mapping of the benchmark harness |
 | `tests/test_api.py` | the service contract: status codes, validation errors (unknown fields, NaN and infinity, oversized bodies), warnings, monotonic behaviour (longer answers and bigger models are slower); every explanation multiplies out to its prediction; the web pages are served and load nothing from other hosts |
-| `tests/test_release_gate.py` | the release gate blocks a worse candidate and lets an equal or better one pass; the scheduled check alerts on an unhealthy service and on traffic outside the training range |
+| `tests/test_release_gate.py` | the release gate blocks a candidate that is worse on every request shape, passes one that is better, inside the noise or only negligibly worse, and gives no verdict when the test rows differ; the scheduled check alerts on an unhealthy service, on traffic outside the training range and on a live model that is not the committed one |
+| `tests/test_parity.py` | the parity check of a deployment: passes for the model the service runs, fails for wrong expected values and for another model file |
 | `tests/test_activity.py` | the request store: newest first, the DynamoDB item format, the request signature, errors of the store |
 | `tests/test_monitoring.py` | the drift checks: PSI on known distributions, and the report on the repository data raises its alert for split slots and for nothing else |
 | `tests/test_model_quality.py` | a **quality gate**: the build fails if a retrained model is worse on unseen request shapes than the limits in the file |
@@ -595,20 +677,43 @@ Two more workflows run on a schedule:
 
 | workflow | when | what it does |
 |---|---|---|
-| `monitor.yml` | every day, and on request | calls `scripts/check_live_service.py` against the deployed service: fails, and GitHub then e-mails the repository owner, when the service is down or when more than 20 % of the recent requests were outside the range the models were trained on |
-| `retrain.yml` | when the benchmark data, the model configuration or the modelling code changes; monthly; on request | trains a candidate next to the committed model, runs the release gate against the committed model and against the model that is live, runs all tests on the candidate and keeps it as a build artifact; then deploys it (see below), except on the monthly run |
+| `monitor.yml` | every day, and on request | calls `scripts/check_live_service.py` against the deployed service: fails, and GitHub then e-mails the repository owner, when the service is down, when it runs another model file than the committed one, or when more than 20 % of the recent requests were outside the range the models were trained on |
+| `retrain.yml` | when the benchmark data, the model configuration or the modelling code changes; monthly; on request | trains a candidate next to the committed model, runs the release gate against the committed model and against the model that is live, runs all tests on the candidate and keeps it as a build artifact; then deploys it and checks the live answers (see below), except on the monthly run |
 
-**Release gate (`scripts/release_gate.py`).**  A candidate passes when its error on unseen request
-shapes, on the test set and in cross-validation, for both targets, is at most 5 % (relative) above
-the model it would replace.  The absolute limits of `tests/test_model_quality.py` stay; the gate adds
-the comparison with what is in service.  Tried on two real trainings: a retraining of the same
-configuration passes (5.82 % against 5.82 %), a configuration cut down to 8 trees is blocked (16.6 %
-against a limit of 6.1 %).
+**Release gate (`scripts/release_gate.py`).**  The headline errors are only known to about half a
+percentage point (see the intervals under the results table), so "is the candidate worse?" cannot be
+answered by comparing two such numbers.  The gate compares the two models request shape by request
+shape instead: both were scored on the same 36 held-out shapes, their errors on a shape move
+together, and the interval of the *difference* is several times narrower than the interval of either
+error.  A candidate is blocked when, for either target, the difference is both real (the whole 95 %
+interval of "candidate minus baseline", bootstrapped over shapes, is above zero) and relevant (more
+than 5 % of the baseline's error).  The service publishes its per-shape errors in `/dashboard.json`,
+so the gate can also compare against the model that is live.  If the test rows of the two sides
+differ, for example after new benchmark data, the gate reports that the numbers are not comparable
+instead of comparing them; the absolute limits of `tests/test_model_quality.py` still apply then.
+
+Tried on three real trainings:
+
+| candidate | latency MAPE | difference to the committed model (95 % interval) | verdict |
+|---|---|---|---|
+| the same configuration, retrained | 5.82 % | 0.00 | passed |
+| half the trees (150 instead of 300) | 6.19 % | +0.37 points (+0.25 to +0.48) | blocked |
+| 8 trees | 16.57 % | +10.75 points (+9.76 to +11.81) | blocked |
+
+The middle row is the point of the pairing: 6.19 % lies inside the interval of the committed model's
+own error (5.3 to 6.4 %), so two separate numbers could not tell the models apart, while the paired
+comparison shows a small but consistent loss.  Two limits: the held-out shapes serve both this
+decision and the numbers in this README, so after many gated releases they would no longer be an
+untouched test set; and the gate has blocked candidates only in these trials, never in a real run.
 
 **Continuous deployment.**  When a candidate has passed the gate and the tests, and the run was
-started by a change of the data or the modelling code (or by hand with "deploy" ticked), the `deploy`
-job of `retrain.yml` builds the image with the candidate, updates the Lambda function, runs the smoke
-test against the live URL and puts the previous image back if that test fails.  There are no AWS keys
+started by a change of the data or of the code that determines the model (or by hand with "deploy"
+ticked), the `deploy` job of `retrain.yml` builds the image with the candidate, updates the Lambda
+function and runs two checks against the live URL: the smoke test (does it answer sensibly) and a
+parity check, [`scripts/check_live_parity.py`](scripts/check_live_parity.py) (does it answer with
+exactly the model that was just built: the hash of the model file and the answers to six fixed
+requests, compared with the values computed in the job).  If either fails, the previous image is put
+back and checked again.  The rollback path can be exercised on purpose: the workflow input `rollback_drill` makes the parity check fail.  There are no AWS keys
 in GitHub: the job exchanges its GitHub identity token (OIDC) for one-hour credentials of a role that
 only this repository's `main` branch can assume, and that role can push to the one image repository
 and update the code of the one function, nothing else (`GitHubDeployRole` in
@@ -626,9 +731,18 @@ Limits of the automation, on purpose or not yet done:
 
 * The monthly run stops at "candidate ready": with unchanged data it would only swap the live model
   for an equivalent one.
+* There is no manual approval between the gate and the deployment.  That is a choice: the point of
+  the pipeline is that the gate, the two live checks and the rollback protect the service, and only
+  the repository owner can push to `main`.  A team would add a protected GitHub environment with a
+  required reviewer to the `deploy` job (the role's trust condition then names the environment).
 * The workflow does not commit the candidate.  After an automatic deployment the live model is newer
-  than `models/` in this repository; the dashboard of the service shows when the live model was
-  trained, and the candidate is kept as a build artifact for 30 days.
+  than `models/` in this repository.  `GET /version` of the service names the workflow run that built
+  it, the candidate is kept as a build artifact for 30 days, and `monitor.yml` fails every day until
+  the model that is live and the model that is committed are the same file again.  At the time of
+  writing they are: the service runs the committed model, and the numbers in this README are its
+  numbers.
+* The third-party actions are pinned to commit hashes, because the `deploy` job can obtain AWS
+  credentials.
 * `monitor.yml` watches the inputs only: it reports the PSI of the recent requests but does not fail
   on it by default, because a demo that people try by hand never looks like the benchmark's request
   mix, and it cannot judge prediction quality, which needs measured times.
@@ -711,6 +825,29 @@ The notebook remains the record of how the shipped models were selected.
 * **One machine.**  All numbers come from one Apple M4 Max with llama.cpp's Metal backend.  The
   method carries over to other hardware, the numbers do not: on another machine the benchmark has to
   be run again (`data/README.md` says how), ideally with hardware descriptors as additional features.
+* **The output length is an input, not a prediction.**  See
+  [what is known before a request runs](#what-is-known-before-a-request-runs).
+* **Means over a batch, not the slowest request.**  Both targets are means over the concurrent
+  requests of a batch.  For latency that is harmless: the slowest request of a batch finishes at most
+  1 % later than the mean in 95 % of the 2,352 batches with more than one request.  For the time
+  to first token it is not: the median ratio of slowest to mean is 1.01, but in 24 % of the
+  batches the slowest request waits more than 20 % longer than the mean, and in 5 % more than
+  60 % longer.  A `max_ttft_ms` target in `POST /recommend` is therefore a target for the mean; for
+  a per-request guarantee the model would have to be trained on the slowest request of each batch
+  (the column exists in the data).
+* **The model for the time to first token uses the output length, and should not.**  The first token
+  is produced before any output exists, yet the model receives the 6 features that involve the
+  output length, and its estimate moves by 6 % (median; 17 % for one curve in ten) when only
+  the output length goes from 20 to 380 tokens.  Without those features the cross-validated error is
+  the same (14.1 % against 14.0 %), so they carry no information and the simpler model
+  would be the better choice.  The shipped model was selected before this check existed; changing it
+  is the first item for the next version.
+* **No model is hidden by the mean.**  Per base model the test error is between 4.6 and 7.9 %
+  for latency and between 10.6 and 19.9 % for the time to first token (worst: `smollm2-1.7b`).
+  These three checks are in [`experiments/model_checks.py`](experiments/model_checks.py).
+* **Nobody tells the service how long a request really took.**  The service stores requests and
+  estimates, not measured times, so in production only the inputs can be monitored (drift), not the
+  accuracy.  Prediction quality is checked offline on fresh measurements (`monitoring/drift.py`).
 * **Small models only.**  The largest benchmarked model has 3.2 billion parameters, the smallest 0.36.
 * **Synthetic load.**  A batch consists of identical requests that arrive at the same instant.  Real
   traffic mixes request shapes and arrival times; modelling queueing on top of these predictions is the

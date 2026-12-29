@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from monitoring.drift import repository_report  # noqa: E402
 from perf_predictor.data import load_modeling_table  # noqa: E402
+from perf_predictor.evaluation import evaluate_config, summarize  # noqa: E402
 from perf_predictor.explain import global_importance  # noqa: E402
 from perf_predictor.features import make_feature_frame  # noqa: E402
 from perf_predictor.modeling import split_train_test  # noqa: E402
@@ -40,6 +41,10 @@ def main() -> None:
                      "cv_unseen_base_model_mape": comparison["targets"][target][name].get("cv_unseen_base_model_mape")}
             for target in ("latency_ms", "ttft_ms")}})
 
+    # Error per held-out request shape: lets the release gate compare another model with this one shape
+    # by shape, and gives the interval shown next to the headline numbers.
+    # (A fit on the training shapes only, as in train.py: the shipped models have seen the test shapes.)
+    evaluation = evaluate_config(artifact["model_config"], table)
     data = {
         "trained_at": artifact["metadata"]["trained_at"],
         "benchmark": artifact["metadata"]["benchmark"],
@@ -47,6 +52,9 @@ def main() -> None:
                  "request_shapes": artifact["metadata"]["n_request_shapes"], "test_batches": int(len(test))},
         "selected": comparison["selected"],
         "metrics": artifact["metrics"],
+        "test_mape_ci95": {target: [round(bound, 2) for bound in values["ci95"]]
+                           for target, values in summarize(evaluation).items()},
+        "evaluation": evaluation,
         "noise_floor_median_abs_diff_pct": comparison["noise_floor_median_abs_diff_pct"],
         "perfect_model_would_show": comparison["perfect_model_would_show"],
         "model_families": families,

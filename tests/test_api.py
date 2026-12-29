@@ -272,3 +272,38 @@ def test_a_failing_request_store_never_fails_a_prediction(monkeypatch):
     monkeypatch.setattr(predict, "activity_store", Broken())
     assert client.post("/predict", json={"model": any_model(), **SHAPE}).status_code == 200
     assert client.get("/activity").status_code == 503
+
+
+def test_an_output_length_range_gives_a_latency_range():
+    body = {"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 300, "concurrency": 4}
+    plain = client.post("/predict", json=body).json()
+    assert "latency_ms_low" not in plain and "decode_tokens_per_s" in plain
+    ranged = client.post("/predict", json={**body, "output_tokens_low": 40}).json()
+    short = client.post("/predict", json={**body, "output_tokens": 40}).json()
+    assert ranged["latency_ms"] == plain["latency_ms"]                 # the upper end is the plain answer
+    assert ranged["latency_ms_low"] == short["latency_ms"] < ranged["latency_ms"]
+    same = client.post("/predict", json={**body, "output_tokens_low": 300}).json()
+    assert same["latency_ms_low"] == same["latency_ms"]
+
+
+def test_the_lower_output_length_must_not_exceed_the_upper_one():
+    body = {"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 100, "concurrency": 1,
+            "output_tokens_low": 101}
+    assert client.post("/predict", json=body).status_code == 422
+    assert client.post("/explain", json=body).status_code == 422
+
+
+def test_the_api_documentation_says_that_the_output_length_is_an_assumption():
+    schema = client.get("/openapi.json").json()["components"]["schemas"]["PredictRequest"]["properties"]
+    assert "max_tokens" in schema["output_tokens"]["description"]
+    assert "output_tokens_low" in schema
+
+
+def test_the_first_example_of_the_readme_is_what_this_model_answers():
+    """README, repository and service must tell the same numbers (checked while the README describes this model)."""
+    readme = (Path(predict.__file__).resolve().parent / "README.md").read_text()
+    if client.get("/health").json()["trained_at"] not in readme:
+        pytest.skip("another model than the one the README was written for (for example a retrained one in CI)")
+    answer = client.post("/predict", json={"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800,
+                                           "output_tokens": 150, "concurrency": 4}).json()
+    assert f'"ttft_ms": {answer["ttft_ms"]}' in readme and f'"latency_ms": {answer["latency_ms"]}' in readme

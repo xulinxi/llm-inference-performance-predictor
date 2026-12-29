@@ -11,12 +11,14 @@ Endpoints
     POST /explain     the same estimate, split into the factors that produce it
     GET  /activity    the most recent /predict requests and their drift against the training data
     POST /recommend   which benchmarked models meet a latency target for a request shape
+    GET  /version     which model file and which build are running
 
 The service only loads models/latency_model.joblib (written by train.py); it
 never needs the benchmark data or an LLM.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -53,6 +55,9 @@ if not request_log.handlers:
 activity_store = make_store()
 
 artifact = joblib.load(MODEL_PATH)
+MODEL_SHA256 = hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()
+BUILD_INFO_PATH = Path(__file__).resolve().parent / "build_info.json"   # written by the deployment, absent locally
+BUILD_INFO = json.loads(BUILD_INFO_PATH.read_text()) if BUILD_INFO_PATH.exists() else {}
 MODELS = artifact["models"]
 CATALOG = {entry["model_file"]: entry for entry in artifact["catalog"]}
 MODEL_FEATURES: list[str] = artifact["model_features"]
@@ -62,7 +67,7 @@ app = FastAPI(
     title="LLM inference performance predictor",
     description="Predicts time to first token and end-to-end latency of llama.cpp requests "
                 "from the model file, its quantization and the request shape.",
-    version="1.2.0",
+    version="1.3.0",
     max_body_size=MAX_BODY_BYTES,
 )
 
@@ -110,8 +115,11 @@ class ModelDescriptor(StrictModel):
 class RequestShape(StrictModel):
     prompt_tokens: Annotated[int, Field(ge=1, le=CONTEXT_PER_REQUEST - 1, description="tokens in the prompt",
                                         examples=[800])]
-    output_tokens: Annotated[int, Field(ge=1, le=CONTEXT_PER_REQUEST - 1, description="tokens to generate",
-                                        examples=[150])]
+    output_tokens: Annotated[int, Field(
+        ge=1, le=CONTEXT_PER_REQUEST - 1, examples=[150],
+        description="tokens the model generates.  Before a request runs this is not known: send the request's "
+                    "`max_tokens` to get the worst case (the right choice when checking a latency target), or "
+                    "the length you expect.  `output_tokens_low` adds the other end of the range")]
     concurrency: Annotated[int, Field(ge=1, le=MAX_CONCURRENCY,
                                       description="identical requests sent at the same time", examples=[4])]
 
@@ -127,6 +135,11 @@ class RequestShape(StrictModel):
 
 
 class PredictRequest(RequestShape):
+    output_tokens_low: Annotated[int | None, Field(
+        default=None, ge=1, le=CONTEXT_PER_REQUEST - 1, examples=[40],
+        description="optional: the shortest answer you expect.  The response then also holds "
+                    "`latency_ms_low`, the estimate for an answer of this length, so that "
+                    "[latency_ms_low, latency_ms] is the range for answers between the two lengths")]
     model: Annotated[str | None, Field(default=None, max_length=200, description="a model file from GET /models",
                                        examples=["qwen2.5-1.5b-instruct-q4_k_m.gguf"])]
     model_descriptor: Annotated[ModelDescriptor | None, Field(
@@ -136,12 +149,18 @@ class PredictRequest(RequestShape):
     def exactly_one_model(self):
         if (self.model is None) == (self.model_descriptor is None):
             raise ValueError("provide exactly one of `model` and `model_descriptor`")
+        if self.output_tokens_low is not None and self.output_tokens_low > self.output_tokens:
+            raise ValueError("output_tokens_low must not exceed output_tokens")
         return self
 
 
 class Prediction(BaseModel):
-    ttft_ms: float = Field(description="time to first token, mean over the concurrent requests")
-    latency_ms: float = Field(description="time until a request is complete, mean over the concurrent requests")
+    ttft_ms: float = Field(
+        description="time to first token, mean over the concurrent requests.  The slowest request of a batch "
+                    "can wait clearly longer for its first token than the mean (see the README, limitations)")
+    latency_ms: float = Field(
+        description="time until a request is complete if it generates `output_tokens` tokens, mean over the "
+                    "concurrent requests")
     decode_tokens_per_s: float | None = Field(
         description="output speed one request sees after its first token, derived from the two estimates above; "
                     f"null when decoding is less than {MIN_DECODE_SHARE:.0%} of the latency, because the "
@@ -150,6 +169,8 @@ class Prediction(BaseModel):
 
 
 class PredictResponse(Prediction):
+    latency_ms_low: float | None = Field(
+        default=None, description="only with `output_tokens_low`: latency_ms for an answer of that length")
     model: str
     known_model: bool = Field(description="false if the model file was not part of the benchmark")
     warnings: list[str] = Field(description="reasons to trust this estimate less")
@@ -294,6 +315,18 @@ def health() -> dict:
             "benchmark": artifact["metadata"].get("benchmark", {})}
 
 
+@app.get("/version")
+def version() -> dict:
+    """Which model and which build answer here.
+
+    `model_sha256` is the hash of the model file in the image: it equals the hash of
+    models/latency_model.joblib of the commit the image was built from, unless the retraining
+    workflow deployed a newer model, in which case `build` names the workflow run that did.
+    """
+    return {"service_version": app.version, "model_sha256": MODEL_SHA256,
+            "trained_at": artifact["metadata"]["trained_at"], "build": BUILD_INFO}
+
+
 @app.get("/models")
 def list_models() -> list[dict]:
     """The model files the service knows by name, with the descriptors the models were trained on.
@@ -304,7 +337,7 @@ def list_models() -> list[dict]:
     return artifact["catalog"]
 
 
-@app.post("/predict")
+@app.post("/predict", response_model_exclude_unset=True)   # latency_ms_low only appears when it was asked for
 def predict(request: PredictRequest) -> PredictResponse:
     shape, descriptor, name, known = resolve(request)
     prediction, notes = predict_rows(pd.DataFrame([{**shape, **descriptor}]))[0]
@@ -312,12 +345,22 @@ def predict(request: PredictRequest) -> PredictResponse:
     request_log.info(json.dumps({"event": "predict", **shape, "model_file": name, "model_gb": round(model_gb, 4),
                                  "latency_ms": prediction.latency_ms, "ttft_ms": prediction.ttft_ms}))
     range_warnings = extrapolation_warnings({**shape, **descriptor}, known)
+    latency_low = None
+    if request.output_tokens_low is not None:
+        low_shape = {**shape, "output_tokens": request.output_tokens_low}
+        low_prediction, _ = predict_rows(pd.DataFrame([{**low_shape, **descriptor}]))[0]
+        # the tree part of the model is not guaranteed to be monotonic in the output length
+        latency_low = min(low_prediction.latency_ms, prediction.latency_ms)
+        range_warnings += [w for w in extrapolation_warnings({"output_tokens": request.output_tokens_low}, True)
+                           if w not in range_warnings]
     try:
         activity_store.add(new_record(shape, name if known else None, model_gb, prediction.latency_ms,
                                       prediction.ttft_ms, bool(range_warnings)))
     except StoreError as error:
         request_log.warning(json.dumps({"event": "activity_store_error", "detail": str(error)}))
-    return PredictResponse(**prediction.model_dump(), model=name, known_model=known, warnings=range_warnings + notes)
+    optional = {} if latency_low is None else {"latency_ms_low": latency_low}
+    return PredictResponse(**prediction.model_dump(), **optional, model=name, known_model=known,
+                           warnings=range_warnings + notes)
 
 
 @app.get("/activity")

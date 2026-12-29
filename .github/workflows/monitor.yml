@@ -1,8 +1,8 @@
 name: Monitor the live service
 
-# Every day: is the deployed service up, and is its traffic still inside the range the model was
-# trained on?  A failed run is the alert: GitHub e-mails the repository owner about failed scheduled
-# runs.  The check only reads (GET /health, GET /activity).  Disable this workflow after
+# Every day: is the deployed service up, does it run the model that is committed here, and is its
+# traffic still inside the range the model was trained on?  A failed run is the alert: GitHub e-mails the repository owner about failed scheduled
+# runs.  The check only reads (GET /health, GET /version, GET /activity).  Disable this workflow after
 # deploy/teardown.sh, or it will report the missing service every day.
 
 on:
@@ -30,9 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Check the live service
         run: >
-          python3 scripts/check_live_service.py "$SERVICE_URL"
+          python3 scripts/check_live_service.py "$SERVICE_URL" --model-file models/latency_model.joblib
           ${{ inputs.fail_on_psi && '--fail-on-psi' || '' }}
           ${{ inputs.force_alert && '--force-alert' || '' }}

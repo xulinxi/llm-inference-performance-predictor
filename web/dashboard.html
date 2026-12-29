@@ -103,8 +103,9 @@ function render(d) {
   const lat = d.metrics.latency_ms.test_unseen_shapes, ttft = d.metrics.ttft_ms.test_unseen_shapes;
   $("lead").textContent = "Trained " + d.trained_at.slice(0, 10) + " on " + d.data.batches.toLocaleString("en-US")
     + " measured batches of " + d.data.model_files + " model files (" + d.benchmark.chip + ", " + d.benchmark.llama_cpp.split(" (")[0].replace("version: ", "llama.cpp ") + ").";
-  $("m-lat").textContent = pct(lat.mape); $("m-lat-u").textContent = "median " + pct(lat.median_ape) + ", model: " + d.selected.latency_ms;
-  $("m-ttft").textContent = pct(ttft.mape); $("m-ttft-u").textContent = "median " + pct(ttft.median_ape) + ", model: " + d.selected.ttft_ms;
+  $("m-lat").textContent = pct(lat.mape); const ci = t => d.test_mape_ci95 ? "95 % interval " + d.test_mape_ci95[t][0].toFixed(1) + " to " + d.test_mape_ci95[t][1].toFixed(1) + " %, " : "";
+  $("m-lat-u").textContent = ci("latency_ms") + "median " + pct(lat.median_ape) + ", model: " + d.selected.latency_ms;
+  $("m-ttft").textContent = pct(ttft.mape); $("m-ttft-u").textContent = ci("ttft_ms") + "median " + pct(ttft.median_ape) + ", model: " + d.selected.ttft_ms;
   $("m-w20").textContent = pct(lat.within_20pct);
   $("m-noise").textContent = pct(d.noise_floor_median_abs_diff_pct.latency_ms);
   $("m-noise-u").textContent = "latency; " + pct(d.noise_floor_median_abs_diff_pct.ttft_ms) + " for time to first token";

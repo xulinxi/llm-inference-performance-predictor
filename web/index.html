@@ -16,11 +16,13 @@
 <section>
   <h2>How long will this request take?</h2>
   <p class="lead">Pick a model file and describe the request. The estimate is for llama.cpp on the benchmarked
-    machine (<span id="setup">loading</span>), with all requests of a batch starting together.</p>
+    machine (<span id="setup">loading</span>), with all requests of a batch starting together.
+    How long the answer will be is not known before a request runs: enter the request's <code>max_tokens</code>
+    for the worst case, or the length you expect.</p>
   <form class="row" id="form">
     <label>Model file<select id="model"></select></label>
     <label>Prompt tokens<input id="prompt" type="number" min="1" max="4000" value="800" required></label>
-    <label>Output tokens<input id="output" type="number" min="1" max="2000" value="150" required></label>
+    <label>Output tokens (max_tokens)<input id="output" type="number" min="1" max="2000" value="150" required></label>
     <label>Concurrent requests<input id="conc" type="number" min="1" max="8" value="4" required></label>
     <button id="go" type="submit">Predict</button>
   </form>

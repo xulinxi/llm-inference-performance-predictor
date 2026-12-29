@@ -30,6 +30,10 @@ def main() -> None:
     assert health["status"] == "ok", health
     print(f"GET  /health     {ms:7.0f} ms  {health}")
 
+    version, ms = call(base_url, "/version")
+    assert len(version["model_sha256"]) == 64 and version["trained_at"] == health["trained_at"], version
+    print(f"GET  /version    {ms:7.0f} ms  model file {version['model_sha256'][:16]}, build {version['build'] or 'local'}")
+
     models, ms = call(base_url, "/models")
     assert len(models) > 0
     print(f"GET  /models     {ms:7.0f} ms  {len(models)} benchmarked model files")

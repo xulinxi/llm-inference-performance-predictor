@@ -1,0 +1,61 @@
+{
+ "slowest_request_over_batch_mean": {
+  "batches": 2352,
+  "ttft_ms": {
+   "median": 1.008,
+   "p90": 1.375,
+   "p95": 1.598,
+   "share_above_1.2": 0.241
+  },
+  "latency_ms": {
+   "median": 1.001,
+   "p90": 1.006,
+   "p95": 1.009,
+   "share_above_1.2": 0.0
+  }
+ },
+ "ttft_and_output_length": {
+  "output_features": [
+   "output_tokens",
+   "batch_output_tokens",
+   "context_tokens",
+   "decode_work",
+   "batch_decode_work",
+   "attention_work"
+  ],
+  "all features": {
+   "cv_mape": 14.03,
+   "test_mape": 12.67
+  },
+  "without output features": {
+   "cv_mape": 14.08,
+   "test_mape": 12.27
+  },
+  "prediction_change_along_output_length": {
+   "curves": 448,
+   "median_swing": 0.061,
+   "p90_swing": 0.168,
+   "share_of_curves_falling_more_than_2pct": 0.011
+  }
+ },
+ "test_mape_per_base_model": {
+  "latency_ms": {
+   "gemma-2-2b": 6.91,
+   "llama-3.2-1b": 5.74,
+   "llama-3.2-3b": 6.14,
+   "qwen2.5-0.5b": 4.56,
+   "qwen2.5-1.5b": 5.95,
+   "smollm2-1.7b": 7.91,
+   "smollm2-360m": 5.33
+  },
+  "ttft_ms": {
+   "gemma-2-2b": 12.19,
+   "llama-3.2-1b": 10.82,
+   "llama-3.2-3b": 12.14,
+   "qwen2.5-0.5b": 11.13,
+   "qwen2.5-1.5b": 10.64,
+   "smollm2-1.7b": 19.85,
+   "smollm2-360m": 15.82
+  }
+ }
+}

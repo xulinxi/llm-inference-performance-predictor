@@ -19,7 +19,8 @@ COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY perf_predictor ./perf_predictor
-COPY predict.py ./
+# build_info.json is written by the deployment (which commit, which workflow run); absent in a plain build
+COPY predict.py build_info.jso[n] ./
 COPY web ./web
 COPY models/latency_model.joblib ./models/latency_model.joblib
 ENV PATH="/app/.venv/bin:$PATH" \
@@ -27,5 +28,9 @@ ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080 \
     AWS_LWA_READINESS_CHECK_PATH=/health
+# The service needs no write access and no privileges.  (AWS Lambda runs the image as its own
+# unprivileged user in any case; this line is for every other place the image runs.)
+RUN useradd --system --uid 10001 --no-create-home app
+USER app
 EXPOSE 8080
 CMD ["uvicorn", "predict:app", "--host", "0.0.0.0", "--port", "8080"]

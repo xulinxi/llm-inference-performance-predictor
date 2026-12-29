@@ -24,6 +24,8 @@ def test_documents_have_no_unfilled_placeholders(document):
     "docs/img/predict.png", "docs/img/dashboard.png", "web/index.html", "web/dashboard.html", "web/style.css", "web/dashboard.json", "perf_predictor/explain.py",
     "perf_predictor/activity.py",
     "monitoring/drift.py", "scripts/build_dashboard_data.py", "scripts/release_gate.py", "scripts/check_live_service.py", "experiments/track_mlflow.py",
+    "scripts/check_live_parity.py", "perf_predictor/evaluation.py", "experiments/calibration.py", "experiments/model_checks.py",
+    "experiments/model_checks.json", "experiments/calibration_results.json", "docs/img/calibration.png",
 ])
 def test_files_the_readme_relies_on_are_committed(path):
     assert (ROOT / path).is_file(), f"{path} is named in the README but missing"

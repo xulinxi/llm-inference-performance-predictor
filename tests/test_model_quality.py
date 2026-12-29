@@ -1,7 +1,11 @@
 """Quality gate: fail the build if a retrained model is clearly worse than the one in the README.
 
-The limits leave room for small differences between platforms and library versions: the shipped
-model reaches 5.8 % (latency) and 12.7 % (time to first token) on the held-out request shapes.
+The shipped model reaches 5.8 % (latency) and 12.7 % (time to first token) on the held-out request
+shapes, with 95 % intervals of 5.3 to 6.4 % and 11.0 to 14.4 % (bootstrap over the 36 shapes, see
+perf_predictor/evaluation.py).  The limits sit above the upper ends of those intervals, by a quarter
+for latency and a tenth for the time to first token: a model that crosses them is worse than the
+shipped one beyond what the test shapes leave to chance.  They are a floor for any model; the finer
+question "worse than the model in service?" is answered by scripts/release_gate.py.
 """
 import json
 from pathlib import Path

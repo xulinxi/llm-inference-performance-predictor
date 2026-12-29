@@ -4,28 +4,38 @@ name: Retrain and gate
 # and keeps the result as a release candidate.  Runs when the benchmark data or the model
 # configuration changes, on the first day of every month, and on request.
 #
-# A candidate that passed is then deployed, when the run was started by a change of the data or the
-# code, or by hand with "deploy" ticked.  The monthly run only produces the candidate: with unchanged
-# data it would replace the live model by an equivalent one for no gain.
+# A candidate that passed is then deployed, when the run was started by a change of the data or of
+# the code that determines the model, or by hand with "deploy" ticked.  The monthly run only produces
+# the candidate: with unchanged data it would replace the live model by an equivalent one for no gain.
 #
 # Deployment uses no stored keys.  The job exchanges its GitHub identity token for short-lived
 # credentials of an AWS role (deploy/cloudformation.yaml, GitHubDeployRole) that can push to the one
-# image repository and update the code of the one function, nothing else.  After the update the smoke
-# test runs against the live URL; if it fails, the previous image is put back.
+# image repository and update the code of the one function, nothing else.  After the update two checks
+# run against the live URL: the smoke test (does it answer sensibly) and the parity check (does it
+# answer with exactly the model that was just built).  If either fails, the previous image is put
+# back and checked again.  "rollback_drill" makes the parity check fail on purpose to exercise that path.
 #
-# The workflow does not commit the candidate: after an automatic deployment the live model is newer
-# than models/ in the repository, and the dashboard of the service says which one it is.
+# There is no manual approval step between the gate and the deployment, on purpose: what protects the
+# live service is the gate, the two checks and the automatic rollback, and only the owner can push to
+# main.  The workflow does not commit the candidate: after an automatic deployment the live model is
+# newer than models/ in the repository.  GET /version of the service names the workflow run that built
+# it, and the daily check (monitor.yml) alerts until the two agree again.
 
 on:
   push:
     branches: [main]
-    paths: ["data/raw/**", "model_config.json", "perf_predictor/**", "train.py"]
+    # everything that determines the trained model, and nothing else
+    paths: ["data/raw/**", "model_config.json", "train.py", "perf_predictor/data.py", "perf_predictor/features.py", "perf_predictor/modeling.py"]
   schedule:
     - cron: "23 6 1 * *"
   workflow_dispatch:
     inputs:
       deploy:
         description: Deploy the candidate if it passes the gate
+        type: boolean
+        default: false
+      rollback_drill:
+        description: With deploy - make the parity check fail on purpose, to exercise the rollback
         type: boolean
         default: false
 
@@ -40,8 +50,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: "0.7.19"
           enable-cache: true
@@ -49,16 +59,16 @@ jobs:
       - name: Train a candidate (the committed model stays where it is)
         run: uv run python train.py --output candidate/latency_model.joblib
       - name: Release gate against the committed model
-        run: uv run python scripts/release_gate.py --candidate candidate/metrics.json
+        run: uv run python scripts/release_gate.py --candidate candidate/latency_model.joblib
       - name: Release gate against the model that is live
-        run: uv run python scripts/release_gate.py --candidate candidate/metrics.json --baseline "$SERVICE_URL/dashboard.json"
+        run: uv run python scripts/release_gate.py --candidate candidate/latency_model.joblib --baseline "$SERVICE_URL/dashboard.json"
       - name: Absolute limits and service tests on the candidate
         run: |
           cp candidate/latency_model.joblib candidate/metrics.json models/
           uv run python scripts/build_dashboard_data.py
           uv run pytest -q
       - name: Keep the candidate
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: model-candidate
           path: |
@@ -79,16 +89,22 @@ jobs:
       AWS_REGION: us-east-1
       SERVICE_NAME: llm-perf-predictor
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.7.19"
+          enable-cache: true
+      - run: uv sync --locked
       - name: Put the gated candidate in place of the committed model
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: model-candidate
           path: artifact
       - run: |
           cp artifact/candidate/latency_model.joblib artifact/candidate/metrics.json models/
           cp artifact/web/dashboard.json web/dashboard.json
-      - uses: aws-actions/configure-aws-credentials@v6
+          printf '{"source": "retrain.yml", "commit": "%s", "workflow_run": "%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > build_info.json
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -99,9 +115,11 @@ jobs:
           previous="$(aws lambda get-function --function-name "$SERVICE_NAME" --query Code.ImageUri --output text)"
           repository="${previous%%:*}"
           image="$repository:gha-${{ github.run_id }}-${{ github.run_attempt }}"
+          previous_model="$(curl -fsS "$SERVICE_URL/version" | python3 -c 'import json,sys; print(json.load(sys.stdin)["model_sha256"])' || true)"
           aws ecr get-login-password | docker login --username AWS --password-stdin "${repository%%/*}"
           docker buildx build --platform linux/arm64 --provenance=false --tag "$image" --push .
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "previous_model=$previous_model" >> "$GITHUB_OUTPUT"
           echo "image=$image" >> "$GITHUB_OUTPUT"
       - name: Update the function
         run: |
@@ -109,9 +127,15 @@ jobs:
           aws lambda wait function-updated-v2 --function-name "$SERVICE_NAME"
       - name: Smoke test against the live service
         run: python3 deploy/smoke_test.py "$SERVICE_URL"
-      - name: Roll back to the previous image if the smoke test failed
+      - name: Parity check (the live service answers with the model that was just built)
+        run: uv run python scripts/check_live_parity.py "$SERVICE_URL" ${{ inputs.rollback_drill && '--break-expected' || '' }}
+      - name: Roll back to the previous image if a check failed
         if: failure() && steps.image.outputs.previous != ''
         run: |
           aws lambda update-function-code --function-name "$SERVICE_NAME" --image-uri "${{ steps.image.outputs.previous }}" --query LastUpdateStatus --output text
           aws lambda wait function-updated-v2 --function-name "$SERVICE_NAME"
-          echo "### Rolled back to the previous image" >> "$GITHUB_STEP_SUMMARY"
+          python3 deploy/smoke_test.py "$SERVICE_URL"
+          now="$(curl -fsS "$SERVICE_URL/version" | python3 -c 'import json,sys; print(json.load(sys.stdin)["model_sha256"])')"
+          echo "model file before the deployment: ${{ steps.image.outputs.previous_model }}, after the rollback: $now"
+          [ -z "${{ steps.image.outputs.previous_model }}" ] || [ "$now" = "${{ steps.image.outputs.previous_model }}" ]
+          echo "### Rolled back to the previous image; it passes the smoke test and runs the model file it ran before" >> "$GITHUB_STEP_SUMMARY"

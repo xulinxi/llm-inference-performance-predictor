@@ -28,3 +28,6 @@ mlartifacts/
 
 # Output of a local trial of the retraining workflow
 candidate/
+
+# written into the image by a deployment
+build_info.json
