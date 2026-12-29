@@ -1,4 +1,6 @@
 """Contract tests of the prediction service, run against the real trained model."""
+import json
+import math
 from pathlib import Path
 
 import pytest
@@ -94,11 +96,63 @@ def test_decode_speed_is_only_reported_when_the_two_estimates_can_resolve_it():
     assert any("decode_tokens_per_s is not reported" in warning for warning in prompt_heavy["warnings"])
 
 
-def test_the_bare_url_leads_to_the_api_documentation():
-    response = client.get("/", follow_redirects=False)
-    assert response.status_code in (302, 307)
-    assert response.headers["location"] == "/docs"
+def test_the_bare_url_shows_the_web_page_and_the_api_documentation_stays_available():
+    page = client.get("/")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert "How long will this request take?" in page.text
+    assert client.get("/style.css").headers["content-type"].startswith("text/css")
     assert client.get("/docs").status_code == 200
+
+
+def test_the_dashboard_page_and_its_data_are_served():
+    assert "Monitoring" in client.get("/dashboard").text
+    data = client.get("/dashboard.json").json()
+    assert data["trained_at"] == client.get("/health").json()["trained_at"], \
+        "web/dashboard.json belongs to another model: run scripts/build_dashboard_data.py"
+    assert {q["alert"] for q in data["monitoring"]["prediction_quality"]} == {True, False}
+
+
+def test_web_pages_load_nothing_from_other_hosts():
+    for path in ("/", "/dashboard"):
+        text = client.get(path).text
+        assert "http://" not in text and "https://" not in text, f"{path} must work without internet access"
+
+
+@pytest.mark.parametrize("body", [
+    {"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 150, "concurrency": 4},
+    {"model_descriptor": {"n_params_m": 3821.1, "bits_per_weight": 4.9, "n_layer": 32, "n_embd": 3072, "n_ff": 8192,
+                          "n_head_kv": 32, "n_vocab": 32064},
+     "prompt_tokens": 200, "output_tokens": 300, "concurrency": 1},
+])
+def test_an_explanation_multiplies_out_to_the_prediction(body):
+    explanation = client.post("/explain", json=body).json()
+    prediction = client.post("/predict", json=body).json()
+    for target in ("latency_ms", "ttft_ms"):
+        part = explanation[target]
+        product = part["baseline_ms"] * math.prod(factor["factor"] for factor in part["factors"])
+        assert product == pytest.approx(part["prediction_ms"], rel=1e-3)
+        assert part["prediction_ms"] == pytest.approx(prediction[target], rel=1e-3, abs=0.1)
+    terms = explanation["latency_ms"]["mechanistic_ms"]
+    assert sum(value for name, value in terms.items() if name != "total") == pytest.approx(terms["total"], rel=1e-6)
+
+
+def test_explain_rejects_what_predict_rejects():
+    assert client.post("/explain", json={"model": "no-such-model.gguf", "prompt_tokens": 10, "output_tokens": 10,
+                                         "concurrency": 1}).status_code == 404
+    assert client.post("/explain", json={"model": "x", "prompt_tokens": -1, "output_tokens": 10,
+                                         "concurrency": 1}).status_code == 422
+
+
+def test_every_prediction_writes_one_log_line_for_the_drift_monitor(caplog):
+    predict.request_log.addHandler(caplog.handler)
+    try:
+        client.post("/predict", json={"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 321,
+                                      "output_tokens": 45, "concurrency": 2})
+    finally:
+        predict.request_log.removeHandler(caplog.handler)
+    lines = [json.loads(record.getMessage()) for record in caplog.records if record.name == "perf_predictor.requests"]
+    assert len(lines) == 1
+    assert lines[0]["event"] == "predict" and lines[0]["prompt_tokens"] == 321 and lines[0]["model_gb"] > 0
 
 
 def test_unknown_model_name_is_a_404():

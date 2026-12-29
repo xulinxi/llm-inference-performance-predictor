@@ -39,8 +39,9 @@ flowchart LR
 7. [Cloud deployment](#cloud-deployment)
 8. [API](#api)
 9. [Tests and CI](#tests-and-ci)
-10. [Limitations and next steps](#limitations-and-next-steps)
-11. [License](#license)
+10. [Web page, dashboard, explanations, monitoring, experiment tracking](#web-page-dashboard-explanations-monitoring-experiment-tracking)
+11. [Limitations and next steps](#limitations-and-next-steps)
+12. [License](#license)
 
 ## The problem
 
@@ -74,7 +75,7 @@ it predicts
 | `latency_ms` | time until the answer is complete |
 | `throughput_tokens_per_s`, `decode_tokens_per_s` | derived from the two predictions |
 
-**How it is used.**  The service has two endpoints.  `POST /predict` answers "how long will this
+**How it is used.**  The service has two main endpoints.  `POST /predict` answers "how long will this
 take?" for one model and one request shape.  `POST /recommend` answers the routing question: given a
 request shape and a latency target, it returns every benchmarked model with its predicted times and a
 flag that says whether it meets the target, and recommends the largest, least compressed model that
@@ -224,7 +225,8 @@ What else the notebook shows:
 ├── perf_predictor/           shared code used by the notebook, train.py and predict.py
 │   ├── data.py               raw CSV -> cleaned table with one row per batch
 │   ├── features.py           feature engineering (identical at training and serving time)
-│   └── modeling.py           metrics, grouped validation, model families
+│   ├── modeling.py           metrics, grouped validation, model families
+│   └── explain.py            per-prediction explanations (SHAP values of the trees, terms of the formula)
 ├── models/                   trained model, its evaluation numbers and the comparison of all model families
 ├── data/
 │   ├── README.md             data dictionary and collection method
@@ -232,6 +234,10 @@ What else the notebook shows:
 │   ├── raw/                  the benchmark (committed)
 │   └── experiments/          side experiments on measurement conditions (threads, noisy neighbours, slot layout, prompt cache)
 ├── benchmark/                the tools that produced the data; the notebook and train.py read only models.json (the list of model files) from it
+├── web/                      the web page and the dashboard served by predict.py (plain HTML and JavaScript)
+├── monitoring/               drift.py: input drift (PSI) and prediction quality on fresh measurements
+├── experiments/              track_mlflow.py: logs the model comparison to MLflow
+├── scripts/                  build_dashboard_data.py: writes web/dashboard.json
 ├── tests/                    unit tests, API contract tests, model quality gate
 ├── deploy/                   AWS CloudFormation template, deploy / teardown scripts, smoke test
 ├── Dockerfile
@@ -432,8 +438,11 @@ To delete everything again (function, URL, role, logs and the image repository w
 | `GET /health` | liveness check; also says when the model was trained and which setup its predictions are valid for |
 | `GET /models` | the model files the service knows by name, with their descriptors: 28 of the 29 benchmarked files (the duplicate that only served as a consistency check is left out) |
 | `POST /predict` | latency estimate for one model and one request shape |
+| `POST /explain` | the same estimate split into the factors that produce it (exact SHAP values of the boosted trees, as multipliers; for latency also the mechanistic formula term by term) |
 | `POST /recommend` | all benchmarked models for a request shape and a latency target: predicted times, a `meets_target` flag and the recommended model |
-| `GET /docs` | interactive OpenAPI documentation (`GET /` redirects to it) |
+| `GET /` | web page: prediction with its explanation, comparison of all models against a latency target, capacity and cost calculator |
+| `GET /dashboard` | web page: model quality, what drives the predictions, monitoring |
+| `GET /docs` | interactive OpenAPI documentation |
 
 `POST /predict` takes either the name of a benchmarked model file (`model`) or, for a model that was
 never benchmarked, its descriptors (`model_descriptor`).  Both `POST` endpoints return `warnings`
@@ -545,15 +554,81 @@ uv run pytest
 |---|---|
 | `tests/test_data.py`, `test_features.py`, `test_modeling.py` | cleaning rules, feature engineering, validation splits and every model family, on small synthetic data |
 | `tests/test_benchmark_helpers.py` | the slot mapping of the benchmark harness |
-| `tests/test_api.py` | the service contract: status codes, validation errors (unknown fields, NaN and infinity, oversized bodies), warnings, monotonic behaviour (longer answers and bigger models are slower) |
+| `tests/test_api.py` | the service contract: status codes, validation errors (unknown fields, NaN and infinity, oversized bodies), warnings, monotonic behaviour (longer answers and bigger models are slower); every explanation multiplies out to its prediction; the web pages are served and load nothing from other hosts |
+| `tests/test_monitoring.py` | the drift checks: PSI on known distributions, and the report on the repository data raises its alert for split slots and for nothing else |
 | `tests/test_model_quality.py` | a **quality gate**: the build fails if a retrained model is worse on unseen request shapes than the limits in the file |
 | `tests/test_repository.py` | the repository is consistent: every file this README relies on exists, no document has unfinished text, the notebook is committed with the outputs of one complete run, and the shipped model is the one the notebook selected, with the same test error |
 
 GitHub Actions (`.github/workflows/ci.yml`) installs the locked dependencies, checks that
 `requirements.txt` is the export of `uv.lock`, runs the linter and the tests on the committed model,
-retrains the model from the committed data and runs the tests again (including the quality gate).
+prints the monitoring report, retrains the model from the committed data and runs the tests again
+(including the quality gate).
 A second job builds the Docker image on arm64 and on amd64 and runs the smoke test against the
 running container.
+
+## Web page, dashboard, explanations, monitoring, experiment tracking
+
+These parts go beyond what the course asks for.  They are the pieces a prediction service needs once
+people other than its author use it.
+
+**Web page (`GET /`).**  A form for one prediction with its explanation, a table of all 28 model files
+against a latency target, and a capacity and cost calculator: for concurrency 1 to 8 it shows latency,
+throughput, requests per minute and the price of a million output tokens at an hourly machine price
+you enter.  The page is plain HTML and JavaScript in [`web/`](web/), calls the JSON endpoints of the
+same service and loads nothing from other hosts, so it runs unchanged on Lambda.
+
+**Explanations (`POST /explain`).**  Both shipped models end in boosted trees on a log scale, so every
+estimate is a baseline multiplied by one factor per feature.  The factors are the exact SHAP values
+of the trees (XGBoost computes them itself, no extra library), turned into multipliers: 1.10 means
+"10 % longer than the average training request would suggest".  For latency the answer also contains
+the mechanistic formula term by term (fixed cost, reading the prompts, decoding steps, writing the
+tokens), in milliseconds.  A test checks that baseline times factors equals the prediction.
+
+**Dashboard (`GET /dashboard`).**  Test error and measurement noise, all model families side by side,
+mean absolute SHAP value per feature, and the two monitoring checks below.  Its numbers are in
+`web/dashboard.json`, written by `uv run python scripts/build_dashboard_data.py` from the trained
+model, the notebook's model comparison and the benchmark data.
+
+**Monitoring (`monitoring/drift.py`).**
+
+```bash
+uv run python -m monitoring.drift                        # both checks on the data in this repository
+uv run python -m monitoring.drift --requests log.jsonl   # input drift of logged /predict requests
+```
+
+* *Input drift.*  The population stability index (PSI) of prompt tokens, output tokens, concurrency
+  and model size, in a window of requests against the training data.  The service writes one JSON
+  line per `/predict` request to its log (request shape, model, estimate), which is what
+  `--requests` reads.  On the 2,012 batches of the first, discarded benchmark sweep every PSI is
+  below 0.02; on a simulated window with three times longer prompts it is 1.6 for prompt tokens.
+* *Prediction quality.*  The error of the shipped model on measurements it was not trained on, with
+  an alert when it is more than twice the test error:
+
+  | measurements | batches | latency error | TTFT error | |
+  |---|---|---|---|---|
+  | slot experiment, adjacent slots (the trained setup) | 108 | 7.2 % | 15.4 % | ok |
+  | slot experiment, other slot layouts, batch in one group | 153 | 7.7 % | 15.0 % | ok |
+  | slot experiment, batch split into groups | 63 | 39.6 % | 22.8 % | alert |
+  | first sweep (server-chosen slots), batch in one group | 1,788 | 9.5 % | 14.4 % | ok |
+  | first sweep, batch split into groups | 188 | 35.5 % | 18.7 % | alert |
+
+  The alerts are real.  When llama-server puts a batch into non-adjacent slots it decodes the groups
+  one after another (notebook, section 2.4), and latency leaves what the model was trained on.  The
+  inputs of those requests look normal, so no input statistic can see it: only a check against
+  measured times does.  That is why the monitor has both checks.
+
+**Experiment tracking (`experiments/track_mlflow.py`).**
+
+```bash
+uv run --with "mlflow>=3,<4" python experiments/track_mlflow.py
+uv run --with "mlflow>=3,<4" mlflow ui --backend-store-uri sqlite:///mlruns.db
+```
+
+Logs one MLflow run per target and model family (8 families with default settings plus the two tuned,
+shipped configurations: 18 runs) with hyper-parameters, grouped cross-validation error, test error,
+fit time, the git commit and a hash of the data.  It takes about a minute and writes nothing into
+`models/`.  MLflow is pulled in with `--with` and is not a dependency of the service or the tests.
+The notebook remains the record of how the shipped models were selected.
 
 ## Limitations and next steps
 

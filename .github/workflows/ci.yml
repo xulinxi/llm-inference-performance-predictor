@@ -28,6 +28,8 @@ jobs:
         run: uv run ruff check .
       - name: Tests on the committed model
         run: uv run pytest -q
+      - name: Monitoring report on the committed data (input drift and prediction quality)
+        run: uv run python -m monitoring.drift
       - name: Retrain the model from the committed benchmark data
         run: uv run python train.py
       - name: The same tests on the retrained model (includes the model quality gate)
@@ -45,7 +47,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build the service image
-        run: docker build -t llm-perf-predictor .
+        # the base images come from public registries that sometimes answer 429 (rate limit): try three times
+        run: |
+          for attempt in 1 2 3; do
+            if docker build -t llm-perf-predictor .; then exit 0; fi
+            sleep 30
+          done
+          exit 1
       - name: Start the container and run the smoke test against it
         run: |
           docker run -d --name service -p 8080:8080 llm-perf-predictor

@@ -40,6 +40,27 @@ def main() -> None:
     assert 0 < prediction["ttft_ms"] <= prediction["latency_ms"], prediction
     print(f"POST /predict    {ms:7.0f} ms  {request}\n      -> {prediction}")
 
+    explanation, ms = call(base_url, "/explain", request)
+    for target_name in ("latency_ms", "ttft_ms"):
+        part = explanation[target_name]
+        product = part["baseline_ms"]
+        for factor in part["factors"]:
+            product *= factor["factor"]
+        assert abs(product - part["prediction_ms"]) <= 0.002 * part["prediction_ms"], part
+    print(f"POST /explain    {ms:7.0f} ms  latency = {explanation['latency_ms']['baseline_ms']:.0f} ms baseline "
+          f"x {len(explanation['latency_ms']['factors'])} factors; largest: "
+          f"{explanation['latency_ms']['factors'][0]['feature']} x {explanation['latency_ms']['factors'][0]['factor']:.2f}")
+
+    for path, marker in (("/", "How long will this request take?"), ("/dashboard", "Monitoring")):
+        started = time.perf_counter()
+        with urllib.request.urlopen(base_url.rstrip("/") + path, timeout=60) as response:
+            page = response.read().decode()
+        assert marker in page, f"{path} does not look like the web page"
+        print(f"GET  {path:<11s} {(time.perf_counter() - started) * 1000:7.0f} ms  web page, {len(page)} characters")
+    dashboard, ms = call(base_url, "/dashboard.json")
+    assert dashboard["trained_at"] == health["trained_at"], "the dashboard numbers belong to another model"
+    print(f"GET  /dashboard.json {ms:3.0f} ms  numbers of the model trained {dashboard['trained_at']}")
+
     target = {"prompt_tokens": 800, "output_tokens": 150, "concurrency": 4, "max_latency_ms": 3000}
     recommendation, ms = call(base_url, "/recommend", target)
     candidates = recommendation["candidates"]

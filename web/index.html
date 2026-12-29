@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM inference performance predictor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="inner">
+  <h1>LLM inference performance predictor</h1>
+  <nav><a class="here" href="/">Predict</a><a href="/dashboard">Dashboard</a><a href="/docs">API docs</a></nav>
+</div></header>
+<main>
+
+<section>
+  <h2>How long will this request take?</h2>
+  <p class="lead">Pick a model file and describe the request. The estimate is for llama.cpp on the benchmarked
+    machine (<span id="setup">loading</span>), with all requests of a batch starting together.</p>
+  <form class="row" id="form">
+    <label>Model file<select id="model"></select></label>
+    <label>Prompt tokens<input id="prompt" type="number" min="1" max="4000" value="800" required></label>
+    <label>Output tokens<input id="output" type="number" min="1" max="2000" value="150" required></label>
+    <label>Concurrent requests<input id="conc" type="number" min="1" max="8" value="4" required></label>
+    <button id="go" type="submit">Predict</button>
+  </form>
+  <div id="error" class="error" hidden></div>
+  <div class="tiles" id="tiles" hidden>
+    <div class="tile"><div class="k">Time to first token</div><div class="v" id="t-ttft"></div><div class="u">milliseconds</div></div>
+    <div class="tile"><div class="k">Total latency</div><div class="v" id="t-lat"></div><div class="u">milliseconds</div></div>
+    <div class="tile"><div class="k">Decode speed per request</div><div class="v" id="t-dec"></div><div class="u">tokens per second</div></div>
+    <div class="tile"><div class="k">Throughput of the batch</div><div class="v" id="t-thr"></div><div class="u">output tokens per second</div></div>
+  </div>
+  <ul class="warnings" id="warnings" hidden></ul>
+</section>
+
+<section id="why" hidden>
+  <h2>Why this estimate?</h2>
+  <p class="lead">Each estimate is a baseline multiplied by one factor per input. A factor above 1 makes the
+    estimate longer, below 1 shorter. The factors are exact SHAP values of the boosted trees.</p>
+  <h3>Latency: the mechanistic formula, term by term</h3>
+  <div class="stack" id="mech-stack"></div>
+  <div class="legend" id="mech-legend"></div>
+  <p class="note" id="mech-note"></p>
+  <div class="cols">
+    <div><h3>Latency: learned correction factors</h3><div class="bars" id="f-lat"></div></div>
+    <div><h3>Time to first token: factors</h3><div class="bars" id="f-ttft"></div><p class="note" id="ttft-note"></p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Which models answer this request in time?</h2>
+  <p class="lead">All benchmarked model files for the request shape above, against a latency target. The
+    recommendation is the largest, least compressed model that meets it.</p>
+  <form class="row" id="rec-form">
+    <label>Latency target (ms)<input id="target" type="number" min="1" value="3000" required></label>
+    <button type="submit">Compare models</button>
+  </form>
+  <p class="note" id="rec-summary"></p>
+  <div class="scroll"><table id="rec-table" hidden>
+    <thead><tr><th>Model file</th><th class="num">Size (MiB)</th><th class="num">TTFT (ms)</th>
+      <th class="num">Latency (ms)</th><th>Against the target</th><th></th></tr></thead>
+    <tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Capacity and cost</h2>
+  <p class="lead">How concurrency trades latency for throughput on the model above, and what a million output
+    tokens cost at an hourly machine price you choose.</p>
+  <form class="row" id="cost-form">
+    <label>Machine cost (USD per hour)<input id="price" type="number" min="0" step="0.01" value="1.00" required></label>
+    <button type="submit">Calculate</button>
+  </form>
+  <div class="scroll"><table id="cost-table" hidden>
+    <thead><tr><th class="num">Concurrent requests</th><th class="num">Latency (ms)</th>
+      <th class="num">Output tokens per second</th><th class="num">Requests per minute</th>
+      <th class="num">USD per million output tokens</th><th></th></tr></thead>
+    <tbody></tbody></table></div>
+  <p class="note" id="cost-note"></p>
+</section>
+
+<footer>Estimates come from a model trained on a benchmark of 28 model files; see the
+  <a href="/dashboard">dashboard</a> for how accurate they are and <a href="/docs">the API documentation</a>
+  for the endpoints behind this page.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 0) => x == null ? "n/a" : Number(x).toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const post = async (path, body) => {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : data.detail.map(d => d.loc.slice(1).join(".") + ": " + d.msg).join("; "));
+  return data;
+};
+const shape = () => ({prompt_tokens: +$("prompt").value, output_tokens: +$("output").value, concurrency: +$("conc").value});
+const showError = e => { $("error").textContent = e.message; $("error").hidden = false; };
+const NAMES = {prompt_tokens: "prompt tokens", output_tokens: "output tokens", concurrency: "concurrent requests",
+  n_params_m: "parameters (millions)", bits_per_weight: "bits per weight", n_layer: "layers", n_embd: "hidden size",
+  n_ff: "feed-forward size", n_head_kv: "key/value heads", n_vocab: "vocabulary size", model_gb: "weights (GB)",
+  batch_prompt_tokens: "prompt tokens of the batch", batch_output_tokens: "output tokens of the batch",
+  context_tokens: "context length", prefill_chunks: "prompt chunks", prefill_work: "prompt work (tokens x GB)",
+  decode_work: "decode work (tokens x GB)", batch_decode_work: "batch decode work", attention_work: "attention work",
+  log_baseline: "size of the formula's estimate"};
+
+function factorBars(node, factors) {
+  node.replaceChildren();
+  const top = factors.slice(0, 7), span = Math.max(...top.map(f => Math.abs(Math.log(f.factor))), 0.05);
+  for (const f of top) {
+    const lg = Math.log(f.factor), w = Math.abs(lg) / span * 50;
+    const track = el("div", "track"), fill = el("div", "fill " + (lg >= 0 ? "up" : "down"));
+    fill.style.left = (lg >= 0 ? 50 : 50 - w) + "%"; fill.style.width = Math.max(w, 0.6) + "%";
+    track.append(fill, el("div", "mid"));
+    node.append(el("div", "name", NAMES[f.feature] || f.feature), track, el("div", "val", "x " + f.factor.toFixed(2)));
+  }
+}
+
+function showExplanation(ex) {
+  const m = ex.latency_ms.mechanistic_ms, colors = ["#8a8f98", "#2f6fde", "#d9822b", "#1e7d4f"];
+  const stack = $("mech-stack"), legend = $("mech-legend"); stack.replaceChildren(); legend.replaceChildren();
+  if (m) {
+    Object.entries(m).filter(([k]) => k !== "total").forEach(([name, ms], i) => {
+      const part = el("div"); part.style.width = (ms / m.total * 100) + "%"; part.style.background = colors[i];
+      part.title = name + ": " + fmt(ms) + " ms"; stack.append(part);
+      const item = el("span"), dot = el("i"); dot.style.background = colors[i];
+      item.append(dot, document.createTextNode(name + " " + fmt(ms) + " ms")); legend.append(item);
+    });
+    const correction = ex.latency_ms.prediction_ms / m.total;
+    $("mech-note").textContent = "The formula gives " + fmt(m.total) + " ms. The boosted trees correct it by a factor of "
+      + correction.toFixed(2) + ", which gives " + fmt(ex.latency_ms.prediction_ms) + " ms.";
+  }
+  factorBars($("f-lat"), ex.latency_ms.factors);
+  factorBars($("f-ttft"), ex.ttft_ms.factors);
+  $("ttft-note").textContent = "Baseline " + fmt(ex.ttft_ms.baseline_ms) + " ms (" + ex.ttft_ms.baseline_meaning
+    + "), times all factors = " + fmt(ex.ttft_ms.prediction_ms) + " ms.";
+  $("why").hidden = false;
+}
+
+async function predict(ev) {
+  if (ev) ev.preventDefault();
+  $("error").hidden = true; $("go").disabled = true;
+  try {
+    const body = {model: $("model").value, ...shape()};
+    const [p, ex] = await Promise.all([post("/predict", body), post("/explain", body)]);
+    $("t-ttft").textContent = fmt(p.ttft_ms); $("t-lat").textContent = fmt(p.latency_ms);
+    $("t-dec").textContent = fmt(p.decode_tokens_per_s, 1); $("t-thr").textContent = fmt(p.throughput_tokens_per_s, 1);
+    $("tiles").hidden = false;
+    const w = $("warnings"); w.replaceChildren(...p.warnings.map(t => el("li", null, t))); w.hidden = p.warnings.length === 0;
+    showExplanation(ex);
+  } catch (e) { showError(e); } finally { $("go").disabled = false; }
+}
+
+async function recommend(ev) {
+  if (ev) ev.preventDefault();
+  $("error").hidden = true;
+  try {
+    const target = +$("target").value, r = await post("/recommend", {...shape(), max_latency_ms: target});
+    const body = $("rec-table").tBodies[0]; body.replaceChildren();
+    const longest = Math.max(...r.candidates.map(c => c.latency_ms), target);
+    for (const c of r.candidates) {
+      const tr = el("tr", c.model === r.recommended ? "best" : null);
+      const bars = el("div", "bars"), track = el("div", "track"), fill = el("div", "fill" + (c.meets_target ? "" : " second"));
+      fill.style.left = "0"; fill.style.width = (c.latency_ms / longest * 100) + "%"; track.append(fill);
+      const mark = el("div", "mid"); mark.style.left = (target / longest * 100) + "%"; track.append(mark);
+      bars.style.gridTemplateColumns = "1fr"; bars.append(track);
+      const td = el("td"); td.style.minWidth = "160px"; td.append(bars);
+      const verdict = el("td"); verdict.append(el("span", "badge " + (c.meets_target ? "good" : "bad"), c.meets_target ? "meets it" : "too slow"));
+      if (c.model === r.recommended) verdict.append(document.createTextNode(" recommended"));
+      tr.append(el("td", null, c.model), el("td", "num", fmt(c.file_size_mib)), el("td", "num", fmt(c.ttft_ms)),
+                el("td", "num", fmt(c.latency_ms)), verdict, td);
+      body.append(tr);
+    }
+    const ok = r.candidates.filter(c => c.meets_target).length;
+    $("rec-summary").textContent = ok + " of " + r.candidates.length + " model files meet " + fmt(target) + " ms."
+      + (r.recommended ? " Recommended: " + r.recommended + "." : " No model meets the target.");
+    $("rec-table").hidden = false;
+  } catch (e) { showError(e); }
+}
+
+async function cost(ev) {
+  if (ev) ev.preventDefault();
+  $("error").hidden = true;
+  try {
+    const price = +$("price").value, target = +$("target").value, s = shape();
+    const rows = await Promise.all([1, 2, 3, 4, 5, 6, 7, 8].map(c => post("/predict", {model: $("model").value, ...s, concurrency: c})));
+    const body = $("cost-table").tBodies[0]; body.replaceChildren();
+    let best = -1;
+    rows.forEach((p, i) => { if (p.latency_ms <= target && (best < 0 || p.throughput_tokens_per_s > rows[best].throughput_tokens_per_s)) best = i; });
+    rows.forEach((p, i) => {
+      const tr = el("tr", i === best ? "best" : null), perMillion = price / (p.throughput_tokens_per_s * 3600) * 1e6;
+      const note = el("td"); if (i === best) note.textContent = "highest throughput within " + fmt(target) + " ms";
+      else if (p.latency_ms > target) note.append(el("span", "badge bad", "over the target"));
+      tr.append(el("td", "num", i + 1), el("td", "num", fmt(p.latency_ms)), el("td", "num", fmt(p.throughput_tokens_per_s, 1)),
+                el("td", "num", fmt((i + 1) / (p.latency_ms / 1000) * 60, 1)), el("td", "num", fmt(perMillion, 2)), note);
+      body.append(tr);
+    });
+    $("cost-table").hidden = false;
+    $("cost-note").textContent = "Assumes the machine is busy all the time with batches of this shape. The hourly price "
+      + "is your input; the speeds are predictions for the benchmarked machine and do not carry over to other hardware.";
+  } catch (e) { showError(e); }
+}
+
+async function start() {
+  try {
+    const [models, health] = await Promise.all([fetch("/models").then(r => r.json()), fetch("/health").then(r => r.json())]);
+    for (const m of models) { const o = el("option", null, m.model_file); o.value = m.model_file; $("model").append(o); }
+    const wanted = "qwen2.5-1.5b-instruct-q4_k_m.gguf"; if (models.some(m => m.model_file === wanted)) $("model").value = wanted;
+    const b = health.benchmark || {}; $("setup").textContent = [b.chip, b.backend && b.backend.split(" ")[0], b.llama_cpp && "llama.cpp " + b.llama_cpp.split(" ")[1]].filter(Boolean).join(", ");
+    $("form").addEventListener("submit", predict); $("rec-form").addEventListener("submit", recommend); $("cost-form").addEventListener("submit", cost);
+    await predict(); await recommend(); await cost();
+  } catch (e) { showError(e); }
+}
+start();
+</script>
+</body>
+</html>

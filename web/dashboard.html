@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard: LLM inference performance predictor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="inner">
+  <h1>LLM inference performance predictor</h1>
+  <nav><a href="/">Predict</a><a class="here" href="/dashboard">Dashboard</a><a href="/docs">API docs</a></nav>
+</div></header>
+<main>
+<div id="error" class="error" hidden></div>
+
+<section>
+  <h2>How accurate is the service?</h2>
+  <p class="lead" id="lead"></p>
+  <div class="tiles">
+    <div class="tile"><div class="k">Latency: mean error on unseen request shapes</div><div class="v" id="m-lat"></div><div class="u" id="m-lat-u"></div></div>
+    <div class="tile"><div class="k">Time to first token: mean error</div><div class="v" id="m-ttft"></div><div class="u" id="m-ttft-u"></div></div>
+    <div class="tile"><div class="k">Latency estimates within 20 %</div><div class="v" id="m-w20"></div><div class="u">of test batches</div></div>
+    <div class="tile"><div class="k">Noise of the measurement itself</div><div class="v" id="m-noise"></div><div class="u" id="m-noise-u"></div></div>
+  </div>
+  <p class="note">Mean error is the mean absolute percentage error (MAPE) on 36 request shapes that were not
+    used for training. The noise is the median difference between two measurements of the same configuration:
+    no model can be more accurate than that.</p>
+</section>
+
+<section>
+  <h2>Model families compared</h2>
+  <p class="lead">Test error per model family, latency (blue) and time to first token (grey). The shipped models
+    were chosen on cross-validation before the test shapes were scored.</p>
+  <div class="bars" id="families"></div>
+</section>
+
+<section>
+  <h2>What drives the predictions?</h2>
+  <p class="lead">Mean absolute SHAP value per feature on the test shapes, on the log scale the trees work on.
+    For latency the trees only correct the mechanistic formula, so the values are small.</p>
+  <div class="cols">
+    <div><h3>Latency: correction of the formula</h3><div class="bars" id="imp-lat"></div></div>
+    <div><h3>Time to first token</h3><div class="bars" id="imp-ttft"></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Monitoring: is the model still valid?</h2>
+  <p class="lead">Two checks from <code>monitoring/drift.py</code>, here run on data in the repository.</p>
+  <h3>Prediction quality on measurements that were not used for training</h3>
+  <div class="scroll"><table id="quality"><thead><tr><th>Measurements</th><th class="num">Batches</th>
+    <th class="num">Latency error (%)</th><th class="num">TTFT error (%)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="quality-note"></p>
+  <h3>Input drift (population stability index per feature)</h3>
+  <div id="drift"></div>
+  <p class="note" id="drift-note"></p>
+</section>
+
+<footer id="foot"></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const pct = (x, d = 1) => x == null ? "n/a" : x.toFixed(d) + " %";
+const NAMES = {prompt_tokens: "prompt tokens", output_tokens: "output tokens", concurrency: "concurrent requests",
+  n_params_m: "parameters (millions)", bits_per_weight: "bits per weight", n_layer: "layers", n_embd: "hidden size",
+  n_ff: "feed-forward size", n_head_kv: "key/value heads", n_vocab: "vocabulary size", model_gb: "weights (GB)",
+  batch_prompt_tokens: "prompt tokens of the batch", batch_output_tokens: "output tokens of the batch",
+  context_tokens: "context length", prefill_chunks: "prompt chunks", prefill_work: "prompt work (tokens x GB)",
+  decode_work: "decode work (tokens x GB)", batch_decode_work: "batch decode work", attention_work: "attention work",
+  log_baseline: "size of the formula's estimate"};
+
+function bar(node, name, value, max, text, cls) {
+  const track = el("div", "track"), fill = el("div", "fill" + (cls ? " " + cls : ""));
+  fill.style.left = "0"; fill.style.width = Math.max(value / max * 100, 0.6) + "%"; track.append(fill);
+  node.append(el("div", "name", name), track, el("div", "val", text));
+}
+
+function render(d) {
+  const lat = d.metrics.latency_ms.test_unseen_shapes, ttft = d.metrics.ttft_ms.test_unseen_shapes;
+  $("lead").textContent = "Trained " + d.trained_at.slice(0, 10) + " on " + d.data.batches.toLocaleString("en-US")
+    + " measured batches of " + d.data.model_files + " model files (" + d.benchmark.chip + ", " + d.benchmark.llama_cpp.split(" (")[0].replace("version: ", "llama.cpp ") + ").";
+  $("m-lat").textContent = pct(lat.mape); $("m-lat-u").textContent = "median " + pct(lat.median_ape) + ", model: " + d.selected.latency_ms;
+  $("m-ttft").textContent = pct(ttft.mape); $("m-ttft-u").textContent = "median " + pct(ttft.median_ape) + ", model: " + d.selected.ttft_ms;
+  $("m-w20").textContent = pct(lat.within_20pct);
+  $("m-noise").textContent = pct(d.noise_floor_median_abs_diff_pct.latency_ms);
+  $("m-noise-u").textContent = "latency; " + pct(d.noise_floor_median_abs_diff_pct.ttft_ms) + " for time to first token";
+
+  const fam = $("families"), max = Math.max(...d.model_families.flatMap(f => [f.latency_ms.test_mape, f.ttft_ms.test_mape]));
+  for (const f of d.model_families) {
+    const shipped = f.model === d.selected.latency_ms ? " (shipped for latency)" : f.model === d.selected.ttft_ms ? " (shipped for TTFT)" : "";
+    bar(fam, f.model + shipped, f.latency_ms.test_mape, max, pct(f.latency_ms.test_mape));
+    bar(fam, "", f.ttft_ms.test_mape, max, pct(f.ttft_ms.test_mape), "second");
+  }
+  for (const [id, key] of [["imp-lat", "latency_ms"], ["imp-ttft", "ttft_ms"]]) {
+    const rows = d.global_importance[key], top = rows[0].value;
+    for (const r of rows) bar($(id), NAMES[r.feature] || r.feature, r.value, top, r.value.toFixed(3));
+  }
+
+  const m = d.monitoring, body = $("quality").tBodies[0];
+  for (const q of m.prediction_quality) {
+    const tr = el("tr"), status = el("td");
+    status.append(el("span", "badge " + (q.alert ? "bad" : "good"), q.alert ? "alert" : "ok"));
+    tr.append(el("td", null, q.window), el("td", "num", q.n.toLocaleString("en-US")), el("td", "num", q.latency_ms.mape.toFixed(1)),
+              el("td", "num", q.ttft_ms.mape.toFixed(1)), status);
+    body.append(tr);
+  }
+  $("quality-note").textContent = "Alert when an error is more than " + m.thresholds.quality_alert_factor
+    + " times the test error (" + pct(m.thresholds.test_mape.latency_ms) + " and " + pct(m.thresholds.test_mape.ttft_ms)
+    + "). The alerts are real: when the server spreads a batch over non-adjacent slots it decodes the groups one "
+    + "after another, and latency grows far beyond what the model was trained on. The inputs of those requests "
+    + "look normal, so only a check against measured times can see it.";
+  for (const w of m.input_drift) {
+    $("drift").append(el("h3", null, w.window));
+    const table = el("table"), head = el("tr");
+    for (const [t, c] of [["Feature", null], ["PSI", "num"], ["Median in training", "num"], ["Median in the window", "num"], ["Drift", null]]) head.append(el("th", c, t));
+    const thead = el("thead"), tbody = el("tbody"); thead.append(head); table.append(thead, tbody);
+    for (const f of w.features) {
+      const tr = el("tr"), badge = el("td");
+      badge.append(el("span", "badge " + ({none: "good", moderate: "warn", high: "bad"})[f.drift], f.drift));
+      tr.append(el("td", null, NAMES[f.feature] || f.feature), el("td", "num", f.psi.toFixed(3)),
+                el("td", "num", f.reference_median.toFixed(2)), el("td", "num", f.current_median.toFixed(2)), badge);
+      tbody.append(tr);
+    }
+    const wrap = el("div", "scroll"); wrap.append(table); $("drift").append(wrap);
+  }
+  $("drift-note").textContent = "PSI below " + m.thresholds.psi_moderate + ": no drift; above " + m.thresholds.psi_high
+    + ": the window looks different from the training data and the estimates deserve less trust. The second window is "
+    + "simulated, to show what the check reports when traffic changes. In production the windows come from the "
+    + "request lines the service writes to its log.";
+  $("foot").textContent = "Numbers from web/dashboard.json, written by scripts/build_dashboard_data.py from the trained model, "
+    + "the notebook's model comparison and the benchmark data.";
+}
+fetch("/dashboard.json").then(r => r.json()).then(render).catch(e => { $("error").textContent = e.message; $("error").hidden = false; });
+</script>
+</body>
+</html>

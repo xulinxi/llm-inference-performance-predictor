@@ -3,9 +3,12 @@
     uv run uvicorn predict:app --host 0.0.0.0 --port 8080
 
 Endpoints
+    GET  /            web page: try a prediction, compare models, capacity and cost calculator
+    GET  /dashboard   web page: model quality, what drives the predictions, monitoring
     GET  /health      liveness check
     GET  /models      the model files the service knows by name (the "catalog")
     POST /predict     latency estimate for one request shape on one model
+    POST /explain     the same estimate, split into the factors that produce it
     POST /recommend   which benchmarked models meet a latency target for a request shape
 
 The service only loads models/latency_model.joblib (written by train.py); it
@@ -13,6 +16,8 @@ never needs the benchmark data or an LLM.
 """
 from __future__ import annotations
 
+import json
+import logging
 import os
 from pathlib import Path
 from typing import Annotated
@@ -21,15 +26,25 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from perf_predictor.explain import explain
 from perf_predictor.features import MIN_DECODE_SHARE, make_feature_frame
 
 MODEL_PATH = Path(os.getenv("MODEL_PATH", Path(__file__).resolve().parent / "models" / "latency_model.joblib"))
 CONTEXT_PER_REQUEST = 4096  # the benchmarked server gives every request slot this many tokens
 MAX_CONCURRENCY = 8         # ... and has this many slots
 MAX_BODY_BYTES = 16_384     # every valid request is far smaller
+WEB_DIR = Path(__file__).resolve().parent / "web"
+
+# One JSON line per answered /predict request: the input of monitoring/drift.py.  The line holds the
+# request shape, the model name and the estimate, nothing that identifies a caller.
+request_log = logging.getLogger("perf_predictor.requests")
+if not request_log.handlers:
+    request_log.addHandler(logging.StreamHandler())
+    request_log.setLevel(logging.INFO)
+    request_log.propagate = False
 
 artifact = joblib.load(MODEL_PATH)
 MODELS = artifact["models"]
@@ -41,7 +56,7 @@ app = FastAPI(
     title="LLM inference performance predictor",
     description="Predicts time to first token and end-to-end latency of llama.cpp requests "
                 "from the model file, its quantization and the request shape.",
-    version="1.1.0",
+    version="1.2.0",
     max_body_size=MAX_BODY_BYTES,
 )
 
@@ -134,6 +149,29 @@ class PredictResponse(Prediction):
     warnings: list[str] = Field(description="reasons to trust this estimate less")
 
 
+class Factor(BaseModel):
+    feature: str
+    value: float = Field(description="value of the feature for this request")
+    factor: float = Field(description="multiplier this feature puts on the estimate (1.1 = 10 % longer)")
+
+
+class Explanation(BaseModel):
+    kind: str
+    prediction_ms: float = Field(description="baseline_ms times all factors")
+    baseline_ms: float
+    baseline_meaning: str
+    factors: list[Factor] = Field(description="largest effect first")
+    mechanistic_ms: dict[str, float] | None = Field(
+        default=None, description="latency only: the mechanistic formula term by term, before the correction")
+
+
+class ExplainResponse(BaseModel):
+    model: str
+    known_model: bool
+    latency_ms: Explanation
+    ttft_ms: Explanation
+
+
 class RecommendRequest(RequestShape):
     max_latency_ms: Annotated[float, Field(gt=0, allow_inf_nan=False, examples=[3000],
                                            description="latency target for a complete request")]
@@ -211,10 +249,36 @@ def extrapolation_warnings(values: dict[str, float], known_model: bool) -> list[
 
 # --------------------------------------------------------------------------- endpoints
 
+def resolve(request: PredictRequest) -> tuple[dict, dict, str, bool]:
+    """Request shape, model descriptor, model name and whether the model file was benchmarked."""
+    if request.model is not None:
+        if request.model not in CATALOG:
+            raise HTTPException(status_code=404, detail=f"unknown model '{request.model}', see GET /models "
+                                                        "or send a model_descriptor instead")
+        return request.shape(), {name: CATALOG[request.model][name] for name in MODEL_FEATURES}, request.model, True
+    return request.shape(), request.model_descriptor.model_dump(), "custom", False
+
+
 @app.get("/", include_in_schema=False)
-def index() -> RedirectResponse:
-    """The bare URL leads to the interactive API documentation."""
-    return RedirectResponse("/docs")
+def index() -> FileResponse:
+    """The bare URL shows the web page; the interactive API documentation stays at /docs."""
+    return FileResponse(WEB_DIR / "index.html", media_type="text/html")
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard() -> FileResponse:
+    return FileResponse(WEB_DIR / "dashboard.html", media_type="text/html")
+
+
+@app.get("/style.css", include_in_schema=False)
+def stylesheet() -> FileResponse:
+    return FileResponse(WEB_DIR / "style.css", media_type="text/css")
+
+
+@app.get("/dashboard.json", include_in_schema=False)
+def dashboard_data() -> FileResponse:
+    """Model quality and monitoring numbers, written by scripts/build_dashboard_data.py."""
+    return FileResponse(WEB_DIR / "dashboard.json", media_type="application/json")
 
 
 @app.get("/health")
@@ -236,21 +300,31 @@ def list_models() -> list[dict]:
 
 @app.post("/predict")
 def predict(request: PredictRequest) -> PredictResponse:
-    if request.model is not None:
-        if request.model not in CATALOG:
-            raise HTTPException(status_code=404, detail=f"unknown model '{request.model}', see GET /models "
-                                                        "or send a model_descriptor instead")
-        descriptor = {name: CATALOG[request.model][name] for name in MODEL_FEATURES}
-        name, known = request.model, True
-    else:
-        descriptor = request.model_descriptor.model_dump()
-        name, known = "custom", False
-    shape = request.shape()
+    shape, descriptor, name, known = resolve(request)
     prediction, notes = predict_rows(pd.DataFrame([{**shape, **descriptor}]))[0]
+    model_gb = descriptor["n_params_m"] * 1e6 * descriptor["bits_per_weight"] / 8 / 1e9
+    request_log.info(json.dumps({"event": "predict", **shape, "model_file": name, "model_gb": round(model_gb, 4),
+                                 "latency_ms": prediction.latency_ms, "ttft_ms": prediction.ttft_ms}))
     return PredictResponse(
         **prediction.model_dump(), model=name, known_model=known,
         warnings=extrapolation_warnings({**shape, **descriptor}, known) + notes,
     )
+
+
+@app.post("/explain")
+def explain_prediction(request: PredictRequest) -> ExplainResponse:
+    """Split both estimates into the factors that produce them.
+
+    Each estimate is `baseline_ms` multiplied by all `factors`; a factor above 1 makes it longer.
+    The factors are exact SHAP values of the boosted trees, turned from a log scale into
+    multipliers.  For latency the mechanistic formula is also given term by term, in milliseconds.
+    The numbers are the raw model outputs: /predict additionally rounds them and makes sure the
+    first token does not come after the last.
+    """
+    shape, descriptor, name, known = resolve(request)
+    features = make_feature_frame(pd.DataFrame([{**shape, **descriptor}]))
+    return ExplainResponse(model=name, known_model=known,
+                           **{target: explain(MODELS[target], features)[0] for target in ("latency_ms", "ttft_ms")})
 
 
 @app.post("/recommend")

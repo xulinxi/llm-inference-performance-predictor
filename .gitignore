@@ -20,3 +20,8 @@ data/raw/server_logs/
 
 # Local environment files
 .env
+
+# Local experiment tracking (experiments/track_mlflow.py)
+mlruns/
+mlruns.db
+mlartifacts/

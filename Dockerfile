@@ -20,6 +20,7 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY perf_predictor ./perf_predictor
 COPY predict.py ./
+COPY web ./web
 COPY models/latency_model.joblib ./models/latency_model.joblib
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
