@@ -15,7 +15,8 @@ Capstone 2 project of the [DataTalks.Club Machine Learning Zoomcamp](https://git
 **Try it.**  The service is live: [prediction page](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/) ·
 [dashboard](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/dashboard) ·
 [API documentation](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/docs).
-The first request after a pause takes 6 to 16 seconds (cold start), later ones a fraction of a second.
+The first request after a pause takes about 4 to 6 seconds (cold start; the first call after a
+deployment has taken up to 16), later ones a fraction of a second.
 
 | Prediction page: estimate, explanation, model comparison | Dashboard: accuracy, monitoring, service health, live requests |
 |---|---|
