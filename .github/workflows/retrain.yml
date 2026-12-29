@@ -1,0 +1,53 @@
+name: Retrain and gate
+
+# Retrains the model, checks it against the absolute limits and against the model that is in service,
+# and keeps the result as a release candidate.  Runs when the benchmark data or the model
+# configuration changes, on the first day of every month, and on request.
+#
+# The workflow stops at "candidate ready".  It does not commit the model and does not deploy:
+# shipping a model stays a reviewed step (replace models/, re-run the notebook checks, deploy.sh).
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/raw/**", "model_config.json", "perf_predictor/**", "train.py"]
+  schedule:
+    - cron: "23 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SERVICE_URL: https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.7.19"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Train a candidate (the committed model stays where it is)
+        run: uv run python train.py --output candidate/latency_model.joblib
+      - name: Release gate against the committed model
+        run: uv run python scripts/release_gate.py --candidate candidate/metrics.json
+      - name: Release gate against the model that is live
+        run: uv run python scripts/release_gate.py --candidate candidate/metrics.json --baseline "$SERVICE_URL/dashboard.json"
+      - name: Absolute limits and service tests on the candidate
+        run: |
+          cp candidate/latency_model.joblib candidate/metrics.json models/
+          uv run python scripts/build_dashboard_data.py
+          uv run pytest -q
+      - name: Keep the candidate
+        uses: actions/upload-artifact@v7
+        with:
+          name: model-candidate
+          path: |
+            candidate/
+            web/dashboard.json
+          retention-days: 30

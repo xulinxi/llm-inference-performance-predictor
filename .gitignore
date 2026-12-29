@@ -25,3 +25,6 @@ data/raw/server_logs/
 mlruns/
 mlruns.db
 mlartifacts/
+
+# Output of a local trial of the retraining workflow
+candidate/

@@ -238,13 +238,13 @@ What else the notebook shows:
 ├── web/                      the web page and the dashboard served by predict.py (plain HTML and JavaScript)
 ├── monitoring/               drift.py: input drift (PSI) and prediction quality on fresh measurements
 ├── experiments/              track_mlflow.py: logs the model comparison to MLflow
-├── scripts/                  build_dashboard_data.py: writes web/dashboard.json
+├── scripts/                  build_dashboard_data.py (writes web/dashboard.json), release_gate.py, check_live_service.py
 ├── tests/                    unit tests, API contract tests, model quality gate
 ├── deploy/                   AWS CloudFormation template, deploy / teardown scripts, smoke test
 ├── Dockerfile
 ├── pyproject.toml, uv.lock   dependencies (managed with uv)
 ├── requirements.txt          the same dependencies for pip users, exported from uv.lock
-└── .github/workflows/ci.yml  lint, retrain, tests, Docker build + smoke test
+└── .github/workflows/        ci.yml (lint, tests, retrain, release gate, Docker build + smoke test), monitor.yml, retrain.yml
 ```
 
 ## Run it locally
@@ -379,16 +379,21 @@ curl -s -X POST https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on
 {"ttft_ms":770.9,"latency_ms":1989.6,"decode_tokens_per_s":122.3,"throughput_tokens_per_s":301.6,"model":"qwen2.5-1.5b-instruct-q4_k_m.gguf","known_model":true,"warnings":[]}
 ```
 
-Output of `python3 deploy/smoke_test.py <url>` right after the deployment on 28 December 2026 (the
-first request includes the cold start of the container, about 16 seconds; later requests take 0.2
-to 0.5 seconds from my machine):
+Output of `python3 deploy/smoke_test.py <url>` after the deployment of 28 December 2026, 22:57 US
+Eastern (the first request includes the cold start of the container, here about 6 seconds, 16 seconds
+on the very first deployment; later requests take 0.15 to 0.5 seconds from my machine):
 
 ```text
-GET  /health       15845 ms  {'status': 'ok', 'trained_at': '2026-12-26T06:59:54-0500', 'models_in_catalog': 28, ...}
-GET  /models         339 ms  28 benchmarked model files
-POST /predict        392 ms  {'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4}
+GET  /health        5733 ms  {'status': 'ok', 'trained_at': '2026-12-26T06:59:54-0500', 'models_in_catalog': 28, ...}
+GET  /models         157 ms  28 benchmarked model files
+POST /predict        246 ms  {'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4}
       -> {'ttft_ms': 553.3, 'latency_ms': 1496.2, 'decode_tokens_per_s': 158.0, 'throughput_tokens_per_s': 401.0, 'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'known_model': True, 'warnings': []}
-POST /recommend      478 ms  {'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4, 'max_latency_ms': 3000}
+POST /explain        164 ms  latency = 1938 ms baseline x 20 factors; largest: bits_per_weight x 0.77
+GET  /               161 ms  web page, 12855 characters
+GET  /dashboard      139 ms  web page, 13111 characters
+GET  /dashboard.json 147 ms  numbers of the model trained 2026-12-26T06:59:54-0500
+GET  /activity       186 ms  1 recent requests, stored in: DynamoDB table
+POST /recommend      149 ms  {'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4, 'max_latency_ms': 3000}
       -> recommended qwen2.5-1.5b-instruct-q8_0.gguf, 22 of 28 models meet the target
 smoke test passed
 ```
@@ -558,6 +563,7 @@ uv run pytest
 | `tests/test_data.py`, `test_features.py`, `test_modeling.py` | cleaning rules, feature engineering, validation splits and every model family, on small synthetic data |
 | `tests/test_benchmark_helpers.py` | the slot mapping of the benchmark harness |
 | `tests/test_api.py` | the service contract: status codes, validation errors (unknown fields, NaN and infinity, oversized bodies), warnings, monotonic behaviour (longer answers and bigger models are slower); every explanation multiplies out to its prediction; the web pages are served and load nothing from other hosts |
+| `tests/test_release_gate.py` | the release gate blocks a worse candidate and lets an equal or better one pass; the scheduled check alerts on an unhealthy service and on traffic outside the training range |
 | `tests/test_activity.py` | the request store: newest first, the DynamoDB item format, the request signature, errors of the store |
 | `tests/test_monitoring.py` | the drift checks: PSI on known distributions, and the report on the repository data raises its alert for split slots and for nothing else |
 | `tests/test_model_quality.py` | a **quality gate**: the build fails if a retrained model is worse on unseen request shapes than the limits in the file |
@@ -565,10 +571,30 @@ uv run pytest
 
 GitHub Actions (`.github/workflows/ci.yml`) installs the locked dependencies, checks that
 `requirements.txt` is the export of `uv.lock`, runs the linter and the tests on the committed model,
-prints the monitoring report, retrains the model from the committed data and runs the tests again
-(including the quality gate).
-A second job builds the Docker image on arm64 and on amd64 and runs the smoke test against the
-running container.
+prints the monitoring report, retrains the model from the committed data, runs the release gate
+(the retrained model against the committed one), rebuilds the dashboard numbers and runs the tests
+again (including the quality gate).  A second job builds the Docker image on arm64 and on amd64 and
+runs the smoke test against the running container.
+
+Two more workflows run on a schedule:
+
+| workflow | when | what it does |
+|---|---|---|
+| `monitor.yml` | every day, and on request | calls `scripts/check_live_service.py` against the deployed service: fails, and GitHub then e-mails the repository owner, when the service is down or when more than 20 % of the recent requests were outside the range the models were trained on |
+| `retrain.yml` | when the benchmark data, the model configuration or the modelling code changes; monthly; on request | trains a candidate next to the committed model, runs the release gate against the committed model and against the model that is live, runs all tests on the candidate and keeps it as a build artifact |
+
+**Release gate (`scripts/release_gate.py`).**  A candidate passes when its error on unseen request
+shapes, on the test set and in cross-validation, for both targets, is at most 5 % (relative) above
+the model it would replace.  The absolute limits of `tests/test_model_quality.py` stay; the gate adds
+the comparison with what is in service.  Tried on two real trainings: a retraining of the same
+configuration passes (5.82 % against 5.82 %), a configuration cut down to 8 trees is blocked (16.6 %
+against a limit of 6.1 %).
+
+What the automation does not do, on purpose: `retrain.yml` stops at "candidate ready".  It neither
+commits the model nor deploys it; replacing the shipped model stays a reviewed step.  And
+`monitor.yml` watches the inputs only: it reports the PSI of the recent requests but does not fail
+on it by default, because a demo that people try by hand never looks like the benchmark's request
+mix, and it cannot judge prediction quality, which needs measured times.
 
 ## Web page, dashboard, explanations, monitoring, experiment tracking
 

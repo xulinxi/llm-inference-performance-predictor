@@ -1,0 +1,38 @@
+name: Monitor the live service
+
+# Every day: is the deployed service up, and is its traffic still inside the range the model was
+# trained on?  A failed run is the alert: GitHub e-mails the repository owner about failed scheduled
+# runs.  The check only reads (GET /health, GET /activity).  Disable this workflow after
+# deploy/teardown.sh, or it will report the missing service every day.
+
+on:
+  schedule:
+    - cron: "17 13 * * *"      # 13:17 UTC, off the full hour, when scheduled runs start late
+  workflow_dispatch:
+    inputs:
+      fail_on_psi:
+        description: Also alert on a high PSI of the recent requests
+        type: boolean
+        default: false
+      force_alert:
+        description: Fail on purpose, to test that the alert e-mail arrives
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  SERVICE_URL: https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the live service
+        run: >
+          python3 scripts/check_live_service.py "$SERVICE_URL"
+          ${{ inputs.fail_on_psi && '--fail-on-psi' || '' }}
+          ${{ inputs.force_alert && '--force-alert' || '' }}
