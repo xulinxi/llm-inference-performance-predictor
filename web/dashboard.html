@@ -31,7 +31,9 @@
 <section>
   <h2>Model families compared</h2>
   <p class="lead">Test error per model family, latency (blue) and time to first token (grey). The shipped models
-    were chosen on cross-validation before the test shapes were scored.</p>
+    were chosen on cross-validation, not on the test shapes. One rule came later: since 29 December 2026
+    the models for the time to first token do not see the output length, decided after the test shapes had
+    been scored once.</p>
   <div class="bars" id="families"></div>
 </section>
 
@@ -112,7 +114,8 @@ function render(d) {
 
   const fam = $("families"), max = Math.max(...d.model_families.flatMap(f => [f.latency_ms.test_mape, f.ttft_ms.test_mape]));
   for (const f of d.model_families) {
-    const shipped = f.model === d.selected.latency_ms ? " (shipped for latency)" : f.model === d.selected.ttft_ms ? " (shipped for TTFT)" : "";
+    const forLatency = f.model === d.selected.latency_ms, forTtft = f.model === d.selected.ttft_ms;
+    const shipped = forLatency && forTtft ? " (shipped for both)" : forLatency ? " (shipped for latency)" : forTtft ? " (shipped for TTFT)" : "";
     bar(fam, f.model + shipped, f.latency_ms.test_mape, max, pct(f.latency_ms.test_mape));
     bar(fam, "", f.ttft_ms.test_mape, max, pct(f.ttft_ms.test_mape), "second");
   }

@@ -380,8 +380,9 @@ more (cross-validation and test shapes), trains it on all data and writes
 `models/latency_model.joblib` and `models/metrics.json`.  It takes about 4 seconds.
 
 It prints a test error of 5.8 % (latency) and 11.3 % (time to first token) on macOS.  On Linux, where
-CI retrains the model, the numbers can differ in the first decimal: the same data and settings do not
-give bit-identical boosted trees on every platform.  The tests allow for differences of this size.
+CI retrains the model, they differ in the second decimal (5.81 % and 11.33 % against 5.82 % and 11.29 %
+in the run of 29 December 2026): the same data and settings do not give bit-identical boosted trees on
+every platform.  The tests allow for differences of this size.
 
 ### 4. Start the prediction service
 
@@ -449,27 +450,33 @@ curl -s -X POST https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on
 ```
 
 ```json
-{"ttft_ms":770.9,"latency_ms":1989.6,"decode_tokens_per_s":122.3,"throughput_tokens_per_s":301.6,"model":"qwen2.5-1.5b-instruct-q4_k_m.gguf","known_model":true,"warnings":[]}
+{"ttft_ms":796.5,"latency_ms":1989.6,"decode_tokens_per_s":124.9,"throughput_tokens_per_s":301.6,"model":"qwen2.5-1.5b-instruct-q4_k_m.gguf","known_model":true,"warnings":[]}
 ```
 
-Output of `python3 deploy/smoke_test.py <url>` after the deployment of 28 December 2026, 22:57 US
-Eastern (the first request includes the cold start of the container, here about 6 seconds, 16 seconds
-on the very first deployment; later requests take 0.15 to 0.5 seconds from my machine):
+Output of `python3 deploy/smoke_test.py <url>` after the deployment of 29 December 2026, 08:03 US
+Eastern (this run met a warm container; the first request after a pause includes the cold start, about
+6 seconds; the `/health` line is shortened here):
 
 ```text
-GET  /health        5733 ms  {'status': 'ok', 'trained_at': '2026-12-26T06:59:54-0500', 'models_in_catalog': 28, ...}
-GET  /models         157 ms  28 benchmarked model files
-POST /predict        246 ms  {'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4}
-      -> {'ttft_ms': 553.3, 'latency_ms': 1496.2, 'decode_tokens_per_s': 158.0, 'throughput_tokens_per_s': 401.0, 'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'known_model': True, 'warnings': []}
-POST /explain        164 ms  latency = 1938 ms baseline x 20 factors; largest: bits_per_weight x 0.77
-GET  /               161 ms  web page, 12855 characters
-GET  /dashboard      139 ms  web page, 13111 characters
-GET  /dashboard.json 147 ms  numbers of the model trained 2026-12-26T06:59:54-0500
-GET  /activity       186 ms  1 recent requests, stored in: DynamoDB table
-POST /recommend      149 ms  {'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4, 'max_latency_ms': 3000}
+GET  /health         155 ms  {'status': 'ok', 'trained_at': '2026-12-29T01:20:25-0500', 'models_in_catalog': 28, ...}
+GET  /version        128 ms  model file c1d67d832fb4e4c5, build {'source': 'deploy/deploy.sh', 'commit': '4290fe01cc5545be50c8b48e9be14e0db2bb00e4', 'image_tag': '20261229-130306'}
+GET  /models         154 ms  28 benchmarked model files
+POST /predict        188 ms  {'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4}
+      -> {'ttft_ms': 595.0, 'latency_ms': 1496.2, 'decode_tokens_per_s': 165.3, 'throughput_tokens_per_s': 401.0, 'model': 'Llama-3.2-1B-Instruct-Q8_0.gguf', 'known_model': True, 'warnings': []}
+POST /explain        181 ms  latency = 1938 ms baseline x 20 factors; largest: bits_per_weight x 0.77
+GET  /               157 ms  web page, 13030 characters
+GET  /dashboard      139 ms  web page, 13296 characters
+GET  /dashboard.json 155 ms  numbers of the model trained 2026-12-29T01:20:25-0500
+GET  /activity       142 ms  52 recent requests, stored in: DynamoDB table
+POST /recommend      141 ms  {'prompt_tokens': 800, 'output_tokens': 150, 'concurrency': 4, 'max_latency_ms': 3000}
       -> recommended qwen2.5-1.5b-instruct-q8_0.gguf, 22 of 28 models meet the target
 smoke test passed
 ```
+
+`/version` names the model file (first characters of its SHA-256; the file in this repository is
+`models/latency_model.joblib`) and the commit the image was built from.  A commit that only changes
+the documentation does not redeploy, so the live commit can be older than the head of `main`; the
+model file is the same.
 
 Why Lambda: the model is small and predictions take milliseconds, the traffic is sporadic, and Lambda
 scales to zero, so the deployment costs practically nothing when nobody uses it (the only fixed cost is
@@ -722,7 +729,12 @@ function and runs two checks against the live URL: the smoke test (does it answe
 parity check, [`scripts/check_live_parity.py`](scripts/check_live_parity.py) (does it answer with
 exactly the model that was just built: the hash of the model file and the answers to six fixed
 requests, compared with the values computed in the job).  If either fails, the previous image is put
-back and checked again.  The rollback path can be exercised on purpose: the workflow input `rollback_drill` makes the parity check fail.  There are no AWS keys
+back and checked again.  This path was exercised on purpose on 29 December 2026
+([run 52526614268](https://github.com/xulinxi/llm-inference-performance-predictor/actions/runs/52526614268),
+red by design): with the workflow input `rollback_drill` the parity check compares against deliberately
+wrong expected answers.  The model hashes matched, the six answers did not ("PARITY FAILED: 12
+problem(s)"), the job put the previous image back, and the service again reported the model file it had
+before the deployment; a parity check from my machine afterwards passed.  There are no AWS keys
 in GitHub: the job exchanges its GitHub identity token (OIDC) for one-hour credentials of a role that
 only this repository's `main` branch can assume, and that role can push to the one image repository
 and update the code of the one function, nothing else (`GitHubDeployRole` in
