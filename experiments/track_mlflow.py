@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 import mlflow  # noqa: E402
 
 from perf_predictor.data import RAW_REQUESTS, load_modeling_table  # noqa: E402
-from perf_predictor.features import make_feature_frame  # noqa: E402
+from perf_predictor.features import features_for, make_feature_frame  # noqa: E402
 from perf_predictor.modeling import (  # noqa: E402
     MODEL_BUILDERS,
     build_model,
@@ -77,10 +77,10 @@ def main() -> None:
             with mlflow.start_run(run_name=f"{target} | {name}{' | tuned' if shipped else ''}"):
                 mlflow.set_tags({**common_tags, "target": target, "model_family": name, "shipped": str(shipped).lower()})
                 mlflow.log_params({"model_family": name, "target": target, "n_train": len(train), "n_test": len(test),
-                                   "n_features": X_train.shape[1], **{f"hp_{k}": v for k, v in params.items()}})
+                                   "n_features": len(features_for(target)), **{f"hp_{k}": v for k, v in params.items()}})
                 started = time.perf_counter()
-                cv = evaluate(y_train, cv_predict(build_model(name, params, n_jobs=args.n_jobs), X_train, y_train, folds))
-                model = build_model(name, params, n_jobs=args.n_jobs).fit(X_train, y_train)
+                cv = evaluate(y_train, cv_predict(build_model(name, params, args.n_jobs, target), X_train, y_train, folds))
+                model = build_model(name, params, args.n_jobs, target).fit(X_train, y_train)
                 seconds = time.perf_counter() - started
                 held_out = evaluate(y_test, model.predict(X_test))
                 mlflow.log_metrics({**{f"cv_{k}": v for k, v in cv.items()},

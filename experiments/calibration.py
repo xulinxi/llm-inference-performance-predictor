@@ -71,7 +71,7 @@ def main() -> None:
         held_out = (table["base_model"] == base).to_numpy()
         for target, spec in config.items():
             fit_rows = ~held_out & ~is_test_shape
-            model = build_model(spec["model"], spec["params"]).fit(features[fit_rows], table.loc[fit_rows, target])
+            model = build_model(spec["model"], spec["params"], target=target).fit(features[fit_rows], table.loc[fit_rows, target])
             predicted = np.asarray(model.predict(features), dtype=float)
             measured = table[target].to_numpy(dtype=float)
             base_errors = {k: [] for k in KS}

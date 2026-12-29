@@ -11,11 +11,15 @@
       }
     },
     "ttft_ms": {
-      "model": "xgboost",
+      "model": "hybrid (mechanistic x xgboost)",
       "params": {
-        "max_depth": 4,
+        "max_depth": 3,
         "learning_rate": 0.03,
-        "n_estimators": 300
+        "n_estimators": 300,
+        "min_child_weight": 1,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 10.0
       }
     }
   }

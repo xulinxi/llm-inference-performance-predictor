@@ -19,6 +19,8 @@ from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.tree import DecisionTreeRegressor
 from xgboost import XGBRegressor
 
+from .features import OUTPUT_LENGTH_FEATURES, TARGETS_BLIND_TO_OUTPUT_LENGTH
+
 RANDOM_STATE = 42
 
 
@@ -138,19 +140,21 @@ class MechanisticRegressor(RegressorMixin, BaseEstimator):
     The weights are fitted with non-negative least squares on *relative* errors.
     """
 
-    def __init__(self, per_model: bool = False, min_rows: int = 12):
+    def __init__(self, per_model: bool = False, min_rows: int = 12, output_terms: bool = True):
         self.per_model = per_model
         self.min_rows = min_rows
+        self.output_terms = output_terms   # False: no decoding and writing terms (their weights stay 0)
 
-    @staticmethod
-    def _local_terms(X: pd.DataFrame) -> np.ndarray:
+    def _local_terms(self, X: pd.DataFrame) -> np.ndarray:
+        nothing = np.zeros(len(X))
         return np.column_stack([
-            np.ones(len(X)), X["batch_prompt_tokens"], X["output_tokens"], X["batch_output_tokens"],
+            np.ones(len(X)), X["batch_prompt_tokens"],
+            X["output_tokens"] if self.output_terms else nothing,
+            X["batch_output_tokens"] if self.output_terms else nothing,
         ]).astype(float)
 
-    @classmethod
-    def _global_terms(cls, X: pd.DataFrame) -> np.ndarray:
-        local = cls._local_terms(X)
+    def _global_terms(self, X: pd.DataFrame) -> np.ndarray:
+        local = self._local_terms(X)
         return np.column_stack([local, local[:, 1:] * X[["model_gb"]].to_numpy(dtype=float)])
 
     @staticmethod
@@ -218,6 +222,35 @@ class HybridRegressor(RegressorMixin, BaseEstimator):
         return baseline * np.exp(self.booster_.predict(self._booster_input(X, baseline)))
 
 
+class WithoutColumns(RegressorMixin, BaseEstimator):
+    """`model`, trained and asked without the named columns.
+
+    Callers keep passing the full feature frame; the columns are dropped here, so the wrapped model
+    cannot use them by construction.  Fitted attributes of the wrapped model (``regressor_``,
+    ``global_coef_``, ...) can be read through the wrapper.
+    """
+
+    def __init__(self, model=None, columns: tuple[str, ...] = ()):
+        self.model = model
+        self.columns = columns
+
+    def visible(self, X: pd.DataFrame) -> pd.DataFrame:
+        return X.drop(columns=list(self.columns), errors="ignore")
+
+    def fit(self, X: pd.DataFrame, y):
+        self.model_ = clone(self.model).fit(self.visible(X), y)
+        return self
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        return self.model_.predict(self.visible(X))
+
+    def __getattr__(self, name: str):
+        fitted = self.__dict__.get("model_")
+        if fitted is None or name.startswith("__"):
+            raise AttributeError(name)
+        return getattr(fitted, name)
+
+
 # --------------------------------------------------------------------------- registry
 
 # One place that says what a model name means.  The notebook selects a name and
@@ -237,13 +270,25 @@ MODEL_BUILDERS = {
 }
 
 
-def build_model(name: str, params: dict | None = None, n_jobs: int = 4):
-    """An untrained model of the named family with the given hyper-parameters."""
+def build_model(name: str, params: dict | None = None, n_jobs: int = 4, target: str | None = None):
+    """An untrained model of the named family with the given hyper-parameters.
+
+    For a target that cannot depend on the output length (features.TARGETS_BLIND_TO_OUTPUT_LENGTH)
+    the model is built without the features that involve it: the columns are dropped, and the
+    mechanistic formula loses its decoding and writing terms.
+    """
     if name not in MODEL_BUILDERS:
         raise KeyError(f"unknown model '{name}', choose one of {sorted(MODEL_BUILDERS)}")
-    return MODEL_BUILDERS[name](dict(params or {}), n_jobs)
+    model = MODEL_BUILDERS[name](dict(params or {}), n_jobs)
+    if target not in TARGETS_BLIND_TO_OUTPUT_LENGTH:
+        return model
+    if isinstance(model, MechanisticRegressor):
+        model.set_params(output_terms=False)
+    elif isinstance(model, HybridRegressor):
+        model.base.set_params(output_terms=False)
+    return WithoutColumns(model, tuple(OUTPUT_LENGTH_FEATURES))
 
 
-def candidate_models(n_jobs: int = 4) -> dict[str, object]:
+def candidate_models(n_jobs: int = 4, target: str | None = None) -> dict[str, object]:
     """Every model family with its default settings (the starting point of the comparison)."""
-    return {name: build_model(name, n_jobs=n_jobs) for name in MODEL_BUILDERS}
+    return {name: build_model(name, n_jobs=n_jobs, target=target) for name in MODEL_BUILDERS}

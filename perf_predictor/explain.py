@@ -19,7 +19,7 @@ import pandas as pd
 import xgboost as xgb
 from sklearn.compose import TransformedTargetRegressor
 
-from .modeling import HybridRegressor, MechanisticRegressor
+from .modeling import HybridRegressor, MechanisticRegressor, WithoutColumns
 
 MECHANISTIC_TERMS = ["fixed cost", "reading the prompts", "decoding steps", "writing the tokens"]
 
@@ -49,6 +49,8 @@ def explain(model, X: pd.DataFrame) -> list[dict]:
     Every explanation multiplies out to the model's own prediction:
     ``baseline_ms * prod(factor) == prediction_ms`` (checked in the tests).
     """
+    if isinstance(model, WithoutColumns):     # explain the wrapped model on the columns it sees
+        return explain(model.model_, model.visible(X))
     if isinstance(model, HybridRegressor):
         baseline = model.base_.predict(X)
         booster_input = model._booster_input(X, baseline)

@@ -46,6 +46,22 @@ ENGINEERED_FEATURES = [
 ]
 ALL_FEATURES = BASE_FEATURES + ENGINEERED_FEATURES
 
+# The features that involve the output length.  The first token of an answer is produced before any
+# output exists, so the time to first token cannot depend on how long the answer will be.  Models for
+# the targets named here never see these columns (perf_predictor.modeling.build_model).  They would
+# not hurt the accuracy (experiments/model_checks.py), but they let the estimate move with an input
+# that has no physical effect.
+OUTPUT_LENGTH_FEATURES = ["output_tokens", "batch_output_tokens", "context_tokens", "decode_work",
+                          "batch_decode_work", "attention_work"]
+TARGETS_BLIND_TO_OUTPUT_LENGTH = ("ttft_ms",)
+
+
+def features_for(target: str) -> list[str]:
+    """The columns a model for `target` is trained on."""
+    if target in TARGETS_BLIND_TO_OUTPUT_LENGTH:
+        return [name for name in ALL_FEATURES if name not in OUTPUT_LENGTH_FEATURES]
+    return list(ALL_FEATURES)
+
 
 def add_engineered_features(df: pd.DataFrame) -> pd.DataFrame:
     """Return a copy of `df` with the engineered columns added."""

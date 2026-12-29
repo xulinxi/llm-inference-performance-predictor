@@ -49,7 +49,7 @@ def evaluate_config(config: dict, table: pd.DataFrame | None = None, n_jobs: int
     test = table.iloc[test_rows]
     by_shape = {}
     for target in TARGETS:
-        model = build_model(config[target]["model"], config[target]["params"], n_jobs)
+        model = build_model(config[target]["model"], config[target]["params"], n_jobs, target)
         model.fit(features.iloc[train_rows], table[target].to_numpy(dtype=float)[train_rows])
         errors = pd.Series(ape(test[target].to_numpy(dtype=float), model.predict(features.iloc[test_rows])))
         grouped = errors.groupby(test["shape_id"].to_numpy())

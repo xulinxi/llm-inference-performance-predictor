@@ -132,8 +132,7 @@ the strongest driver of latency, so this choice matters more than any other inpu
   range between the two lengths.
 
 The time to first token does not have this problem: the first token appears before any output
-exists (see [Limitations](#limitations-and-next-steps) for what the model nevertheless does with
-the output length).  Predicting the output length itself from the prompt is a separate problem and
+exists, and the estimate does not change with the output length.  Predicting the output length itself from the prompt is a separate problem and
 not part of this project.
 
 The predictions are for the machine the benchmark ran on (see [Limitations](#limitations-and-next-steps)).
@@ -212,32 +211,38 @@ hyper-parameters was tuned with it (111 configurations per target):
 * decision tree, random forest, XGBoost on log(time),
 * a *hybrid*: the mechanistic model multiplied by a correction factor learned by XGBoost.
 
+The models for the time to first token never see the output length: the first token is produced
+before any output exists, so for this target every family is built without the features that involve
+it, and the mechanistic formula without its decoding terms (`build_model(..., target)` in
+[`perf_predictor/modeling.py`](perf_predictor/modeling.py)).  The same request with a longer answer
+gets exactly the same time to first token.
+
 **Results on the test shapes** (request shapes never seen in training):
 
 | model | TTFT: MAPE | TTFT: median error | latency: MAPE | latency: median error |
 |---|---|---|---|---|
 | rule of thumb, optimistic | 61.9 % | 70.5 % | 40.1 % | 39.5 % |
 | rule of thumb, pessimistic | 33.8 % | 29.0 % | 102.4 % | 62.6 % |
-| ridge (log-log) | 18.0 % | 15.5 % | 16.8 % | 14.4 % |
-| mechanistic, global | 28.9 % | 26.8 % | 19.3 % | 17.7 % |
-| mechanistic, per model | 12.1 % | 9.6 % | 7.3 % | 6.1 % |
-| decision tree | 17.0 % | 13.3 % | 19.7 % | 14.4 % |
-| random forest | 13.7 % | 10.3 % | 12.0 % | 9.3 % |
-| **xgboost** (selected for TTFT) | **12.7 %** | **9.4 %** | 10.8 % | 8.7 % |
-| **hybrid (mechanistic x xgboost)** (selected for latency) | 11.8 % | 8.0 % | **5.8 %** | **4.3 %** |
-| hybrid, per-model base | 11.3 % | 8.2 % | 5.6 % | 4.0 % |
+| ridge (log-log) | 17.5 % | 14.7 % | 16.8 % | 14.4 % |
+| mechanistic, global | 29.3 % | 26.8 % | 19.3 % | 17.7 % |
+| mechanistic, per model | 11.8 % | 9.2 % | 7.3 % | 6.1 % |
+| decision tree | 16.0 % | 11.8 % | 19.7 % | 14.4 % |
+| random forest | 12.5 % | 9.5 % | 12.0 % | 9.3 % |
+| xgboost | 12.3 % | 8.8 % | 10.8 % | 8.7 % |
+| **hybrid (mechanistic x xgboost)** (selected for TTFT and latency) | **11.3 %** | **7.8 %** | **5.8 %** | **4.3 %** |
+| hybrid, per-model base | 11.0 % | 7.9 % | 5.6 % | 4.0 % |
 | *what a perfect model would show (noise of the benchmark, see below)* | *12.6 %* | *6.3 %* | *5.3 %* | *3.2 %* |
 
 **How certain are these numbers?**  The test set has 1,008 rows but only 36 independent request shapes, and the errors within
 a shape are correlated.  Resampling whole shapes (bootstrap, 2,000 draws) gives 95 % intervals of
-**5.3 to 6.4 %** for the latency error of the selected model and **11.0 to 14.4 %** for the time to first
+**5.3 to 6.4 %** for the latency error of the selected model and **9.7 to 12.9 %** for the time to first
 token.  Differences between rows of the table that are smaller than this are not established by the
 table alone; the release gate therefore compares models shape by shape ([Tests and CI](#tests-and-ci)).
 
 The bold rows are the two selected models.  On request shapes they have never seen, the latency
 model is off by **5.8 %** on average (median 4.3 %, 97.6 % of the predictions within 20 % of the
-measurement) and the model for the time to first token by **12.7 %** (median 9.4 %, 81 % within
-20 %).  Cross-validation on the training shapes had said 6.9 % and 14.0 %.  The models that are
+measurement) and the model for the time to first token by **11.3 %** (median 7.8 %, 84 % within
+20 %).  Cross-validation on the training shapes had said 6.9 % and 13.3 %.  The models that are
 tested here were fitted on all 72 training shapes, those inside the cross-validation on four fifths
 of them, which is one likely reason why the test errors are a little lower.
 
@@ -248,22 +253,24 @@ How to read the table:
   differ by 4.5 % (latency) and 8.9 % (time to first token) in the median.  A model without any error
   would therefore still show a median error of about 3.2 % and 6.3 % (last row; section 2.6 of the
   notebook derives this estimate and names its limits).  The selected models are at about 1.4 and
-  1.5 times that.  Compare the medians, not the means: a few extreme repeat pairs inflate the mean
+  1.2 times that.  Compare the medians, not the means: a few extreme repeat pairs inflate the mean
   of the noise.
 * **The bold rows are not the rows with the lowest test error, and that is intended.**  The models
   were chosen from cross-validation alone, by the rule above.  For both targets the best models were
   tied (two for latency, four for the time to first token), and the rule then prefers the model that
-  holds up better on a base model it has never seen.
+  holds up better on a base model it has never seen.  Both times that is the hybrid; for the time to
+  first token its formula is just a fixed cost plus the time to read the prompts.
 * **Time to first token is the harder target**, because part of it depends on what the server did
   right before the request (see [Limitations](#limitations-and-next-steps)).
 
 What else the notebook shows:
 
 * **Generalisation.**  For a new quantization of a benchmarked base model the errors are 10.7 %
-  (latency) and 14.2 % (time to first token), for a base model that was never benchmarked 17.7 % and
-  28.1 %.
+  (latency) and 15.2 % (time to first token), for a base model that was never benchmarked 17.7 % and
+  27.5 %.
 * **What drives the times.**  For latency: output tokens, prompt tokens, model size and concurrency,
-  in this order.  For the time to first token the prompt length dominates.  The mechanistic part of
+  in this order.  For the time to first token the prompt length dominates, and the output length
+  has no influence at all, because that model never sees it.  The mechanistic part of
   the latency model reads like a cost sheet: 0.19 ms per prompt token and GB of weights, and 1.5 ms
   plus 2.5 ms per GB of weights for every decoding step, which serves the whole batch.
 * **Concurrency.**  Eight requests together produce 4.1 to 5.6 times the output of a single request,
@@ -372,9 +379,9 @@ This rebuilds the modelling table from `data/raw/requests.csv`, evaluates the se
 more (cross-validation and test shapes), trains it on all data and writes
 `models/latency_model.joblib` and `models/metrics.json`.  It takes about 4 seconds.
 
-It prints a test error of 5.8 % (latency) and 12.7 % (time to first token) on macOS.  On Linux, where
-CI retrains the model, the second number comes out as 12.5 %: the same data and settings do not give
-bit-identical boosted trees on every platform.  The tests allow for differences of this size.
+It prints a test error of 5.8 % (latency) and 11.3 % (time to first token) on macOS.  On Linux, where
+CI retrains the model, the numbers can differ in the first decimal: the same data and settings do not
+give bit-identical boosted trees on every platform.  The tests allow for differences of this size.
 
 ### 4. Start the prediction service
 
@@ -544,9 +551,9 @@ curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json
 
 ```json
 {
-  "ttft_ms": 770.9,
+  "ttft_ms": 796.5,
   "latency_ms": 1989.6,
-  "decode_tokens_per_s": 122.3,
+  "decode_tokens_per_s": 124.9,
   "throughput_tokens_per_s": 301.6,
   "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
   "known_model": true,
@@ -557,14 +564,14 @@ curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json
 **A range of answer lengths.**  The answer may be anything between 40 tokens and the request's `max_tokens` of 300:
 
 ```bash
-curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json" -d '{"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 300, "output_tokens_low": 40, "concurrency": 4}'
+curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json" -d '{"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "output_tokens": 300, "concurrency": 4, "output_tokens_low": 40}'
 ```
 
 ```json
 {
-  "ttft_ms": 779.5,
+  "ttft_ms": 796.5,
   "latency_ms": 3074.6,
-  "decode_tokens_per_s": 130.3,
+  "decode_tokens_per_s": 131.3,
   "throughput_tokens_per_s": 390.3,
   "latency_ms_low": 1188.4,
   "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
@@ -573,10 +580,7 @@ curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json
 }
 ```
 
-The request takes between 1.2 and 3.1 seconds, depending on how long the answer turns out to be; a
-3-second target is only safe with a lower `max_tokens`.  (The estimate of the time to first token
-differs slightly from the first example, although only the output length changed: see
-[Limitations](#limitations-and-next-steps).)
+The request takes between 1.2 and 3.1 seconds, depending on how long the answer turns out to be.  The time to first token is the same as in the first example: it does not depend on the output length.
 
 **A model that was never benchmarked**, described by seven numbers: `n_params_m`, `bits_per_weight` and `n_vocab` as llama-server reports them for the loaded file (`/v1/models`), the other four from the header of the model file.  `GET /docs` defines each of them, and `GET /models` shows the values of the benchmarked files.
 
@@ -586,9 +590,9 @@ curl -s -X POST http://localhost:8080/predict -H "Content-Type: application/json
 
 ```json
 {
-  "ttft_ms": 1862.0,
+  "ttft_ms": 1951.5,
   "latency_ms": 4887.1,
-  "decode_tokens_per_s": 49.3,
+  "decode_tokens_per_s": 50.8,
   "throughput_tokens_per_s": 122.8,
   "model": "custom",
   "known_model": false,
@@ -614,9 +618,9 @@ curl -s -X POST http://localhost:8080/recommend -H "Content-Type: application/js
   "recommended": "qwen2.5-1.5b-instruct-q8_0.gguf",
   "candidates": [
     {
-      "ttft_ms": 858.2,
+      "ttft_ms": 833.5,
       "latency_ms": 2049.9,
-      "decode_tokens_per_s": 125.0,
+      "decode_tokens_per_s": 122.5,
       "throughput_tokens_per_s": 292.7,
       "model": "qwen2.5-1.5b-instruct-q8_0.gguf",
       "base_model": "qwen2.5-1.5b",
@@ -627,9 +631,9 @@ curl -s -X POST http://localhost:8080/recommend -H "Content-Type: application/js
       "meets_target": true
     },
     {
-      "ttft_ms": 830.0,
+      "ttft_ms": 803.4,
       "latency_ms": 2100.2,
-      "decode_tokens_per_s": 117.3,
+      "decode_tokens_per_s": 114.9,
       "throughput_tokens_per_s": 285.7,
       "model": "qwen2.5-1.5b-q6_k.requant.gguf",
       "base_model": "qwen2.5-1.5b",
@@ -700,7 +704,12 @@ Tried on three real trainings:
 | half the trees (150 instead of 300) | 6.19 % | +0.37 points (+0.25 to +0.48) | blocked |
 | 8 trees | 16.57 % | +10.75 points (+9.76 to +11.81) | blocked |
 
-The middle row is the point of the pairing: 6.19 % lies inside the interval of the committed model's
+The gate also judged the one model change of this repository: when the models for the time to first
+token lost the output-length features, the paired comparison against the model then in service gave
+11.29 % against 12.67 %, a difference of -1.38 points with an interval of -2.27 to -0.55, entirely
+below zero: an improvement that is not noise.
+
+The middle row of the table is the point of the pairing: 6.19 % lies inside the interval of the committed model's
 own error (5.3 to 6.4 %), so two separate numbers could not tell the models apart, while the paired
 comparison shows a small but consistent loss.  Two limits: the held-out shapes serve both this
 decision and the numbers in this README, so after many gated releases they would no longer be an
@@ -761,9 +770,10 @@ same service and loads nothing from other hosts, so it runs unchanged on Lambda.
 **Explanations (`POST /explain`).**  Both shipped models end in boosted trees on a log scale, so every
 estimate is a baseline multiplied by one factor per feature.  The factors are the exact SHAP values
 of the trees (XGBoost computes them itself, no extra library), turned into multipliers: 1.10 means
-"10 % longer than the average training request would suggest".  For latency the answer also contains
-the mechanistic formula term by term (fixed cost, reading the prompts, decoding steps, writing the
-tokens), in milliseconds.  A test checks that baseline times factors equals the prediction.
+"10 % longer than the average training request would suggest".  The answer also contains the
+mechanistic formula term by term, in milliseconds: fixed cost, reading the prompts, decoding steps
+and writing the tokens for latency; for the time to first token only the first two, the other two
+are zero by construction.  A test checks that baseline times factors equals the prediction.
 
 **Dashboard (`GET /dashboard`).**  Test error and measurement noise, all model families side by side,
 mean absolute SHAP value per feature, and the two monitoring checks below.  Its numbers are in
@@ -835,15 +845,17 @@ The notebook remains the record of how the shipped models were selected.
   60 % longer.  A `max_ttft_ms` target in `POST /recommend` is therefore a target for the mean; for
   a per-request guarantee the model would have to be trained on the slowest request of each batch
   (the column exists in the data).
-* **The model for the time to first token uses the output length, and should not.**  The first token
-  is produced before any output exists, yet the model receives the 6 features that involve the
-  output length, and its estimate moves by 6 % (median; 17 % for one curve in ten) when only
-  the output length goes from 20 to 380 tokens.  Without those features the cross-validated error is
-  the same (14.1 % against 14.0 %), so they carry no information and the simpler model
-  would be the better choice.  The shipped model was selected before this check existed; changing it
-  is the first item for the next version.
+* **The estimate of the time to first token does not depend on the output length, by construction.**
+  The first token is produced before any output exists, so the models for this target are built
+  without the 6 features that involve the output length.  This was not so in the first version: with
+  those features the same model is slightly worse (13.7 % against 13.3 % cross-validated, 11.8 % against
+  11.3 % on the test shapes), and its estimate moves by 5 % in the median, and by up to 54 %, when only
+  the output length goes from 20 to 380 tokens.  The rule was introduced after a review, when the test
+  shapes had already been scored once (first version: plain XGBoost on all features, 12.7 %); the
+  reason is the physics, and the model selection was repeated with its unchanged rule
+  (notebook, section 5.2).
 * **No model is hidden by the mean.**  Per base model the test error is between 4.6 and 7.9 %
-  for latency and between 10.6 and 19.9 % for the time to first token (worst: `smollm2-1.7b`).
+  for latency and between 9.4 and 17.8 % for the time to first token (worst: `smollm2-1.7b`).
   These three checks are in [`experiments/model_checks.py`](experiments/model_checks.py).
 * **Nobody tells the service how long a request really took.**  The service stores requests and
   estimates, not measured times, so in production only the inputs can be monitored (drift), not the
@@ -885,15 +897,15 @@ The notebook remains the record of how the shipped models were selected.
   These numbers describe the data as published: 4 of the 85 runs were faster or slower than both
   other runs of their file by a factor of 1.10 or more (9 to 23 %) and were measured again (see
   [data/README.md](data/README.md)).  That replacement helped the reported errors a little: trained
-  on the benchmark as it was first measured, the models reach 6.1 % and 12.8 % on the same test
-  shapes instead of 5.8 % and 12.7 % (notebook, section 6).  The recorded CPU load does not explain
+  on the benchmark as it was first measured, the models reach 6.1 % and 11.6 % on the same test
+  shapes instead of 5.8 % and 11.3 % (notebook, section 6).  The recorded CPU load does not explain
   the shifts.  The temperature of the machine and other users of the GPU are not ruled out, and
   neither is an input of the model.  Test shapes never share a server run with training shapes, so
   the test error contains this shift, while the cross-validated error mostly does not.
 * **Seven base models.**  That is enough to learn how latency depends on the request shape, but few
   for learning how it depends on the architecture.  For a base model that was never benchmarked the
-  error grows to 17.7 % (latency) and 28.1 % (time to first token), for a new quantization of a known
-  base model to 10.7 % and 14.2 % (notebook, section 7).  A few measurements of the new model repair
+  error grows to 17.7 % (latency) and 27.5 % (time to first token), for a new quantization of a known
+  base model to 10.7 % and 15.2 % (notebook, section 7).  A few measurements of the new model repair
   much of this, see the calibration experiment below.
 * **No extrapolation.**  The tree models stop growing above the benchmarked ranges (prompts up to
   about 3000 tokens, outputs up to about 380, models up to 3.2 billion parameters), so estimates
@@ -918,23 +930,23 @@ Mean error (MAPE) on unseen request shapes of an unseen base model, by number of
 | target | 0 | 1 | 2 | 3 | 5 | 10 | 20 | benchmarked models |
 |---|---|---|---|---|---|---|---|---|
 | latency | 17.8 % | 13.1 % | 11.4 % | 10.7 % | 10.1 % | 9.5 % | 9.2 % | 5.8 % |
-| time to first token | 28.1 % | 25.6 % | 19.0 % | 17.3 % | 16.2 % | 15.2 % | 14.7 % | 12.7 % |
+| time to first token | 27.5 % | 23.9 % | 17.3 % | 15.5 % | 14.7 % | 13.5 % | 13.1 % | 11.3 % |
 
 ![calibration curve](docs/img/calibration.png)
 
-The column 0 repeats the leave-one-base-model-out check of the notebook (17.7 % and 28.1 %) with a
+The column 0 repeats the leave-one-base-model-out check of the notebook (17.7 % and 27.5 %) with a
 slightly different protocol: here the error is averaged per model file and only over the test shapes.
 
 What this shows:
 
 * **Five measured batches cut the error by about 40 %**: latency from 17.8 % to 10.1 %, time to
-  first token from 28.1 % to 16.2 %.  Most of the gain comes from the first two or three.
+  first token from 27.5 % to 14.7 %.  Most of the gain comes from the first two or three.
 * **The curve flattens after about ten, and a gap to the benchmarked models remains**: 9.2 % against
-  5.8 % for latency and 14.7 % against 12.7 % for time to first token with 20 batches.  One factor
+  5.8 % for latency and 13.1 % against 11.3 % for time to first token with 20 batches.  One factor
   fixes the overall speed of a new model, not how its speed depends on the request shape.
 * **A second parameter does not help at this size.**  Fitting a slope as well (a line in log-log space)
-  is worse with 5 batches (11.4 % against 10.1 % for latency, 20.0 % against 16.2 % for time to first
-  token) and no better with 20 (9.3 % and 15.0 %): with few points the extra freedom fits noise.
+  is worse with 5 batches (11.4 % against 10.1 % for latency, 18.0 % against 14.7 % for time to first
+  token) and about the same with 20 (9.3 % against 9.2 %, 12.8 % against 13.1 %): with few points the extra freedom fits noise.
 * It does not help every model.  `llama-3.2-3b` is already predicted within 7.5 % without any
   measurement, and five noisy measurements leave it at 8.1 %.
   The numbers per base model are in

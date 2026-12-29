@@ -45,3 +45,20 @@ def test_measured_and_diagnostic_columns_never_become_features():
     measured = {name: 1.0 for name in not_known_in_advance}
     assert not_known_in_advance.isdisjoint(ALL_FEATURES)
     assert not_known_in_advance.isdisjoint(make_feature_frame(one_row(**measured)).columns)
+
+
+def test_models_for_time_to_first_token_never_see_the_output_length():
+    from perf_predictor.features import OUTPUT_LENGTH_FEATURES, features_for
+    from perf_predictor.modeling import MODEL_BUILDERS, build_model
+
+    assert features_for("latency_ms") == ALL_FEATURES
+    assert not set(features_for("ttft_ms")) & set(OUTPUT_LENGTH_FEATURES)
+    assert all("output" not in name and "decode" not in name for name in features_for("ttft_ms"))
+    short, long = make_feature_frame(one_row(output_tokens=10)), make_feature_frame(one_row(output_tokens=380))
+    frame = make_feature_frame(pd.concat([one_row(prompt_tokens=p, concurrency=c, output_tokens=o, n_params_m=n)
+                                          for p in (50, 400, 2000) for c in (1, 4) for o in (10, 200) for n in (500.0, 2000.0)]))
+    times = 20 + 0.2 * frame["batch_prompt_tokens"] * frame["model_gb"]
+    for name in MODEL_BUILDERS:
+        model = build_model(name, {"n_estimators": 20} if "xgboost" in name or "hybrid" in name or "forest" in name else {},
+                            n_jobs=1, target="ttft_ms").fit(frame, times)
+        assert model.predict(short)[0] == model.predict(long)[0], name

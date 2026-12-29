@@ -307,3 +307,11 @@ def test_the_first_example_of_the_readme_is_what_this_model_answers():
     answer = client.post("/predict", json={"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800,
                                            "output_tokens": 150, "concurrency": 4}).json()
     assert f'"ttft_ms": {answer["ttft_ms"]}' in readme and f'"latency_ms": {answer["latency_ms"]}' in readme
+
+
+def test_time_to_first_token_does_not_depend_on_the_output_length():
+    """The first token is produced before any output exists; the model for it never sees the output length."""
+    request = {"model": "qwen2.5-1.5b-instruct-q4_k_m.gguf", "prompt_tokens": 800, "concurrency": 4}
+    answers = [client.post("/predict", json={**request, "output_tokens": n}).json() for n in (1, 20, 150, 380)]
+    assert len({answer["ttft_ms"] for answer in answers}) == 1
+    assert answers[0]["latency_ms"] < answers[1]["latency_ms"] < answers[2]["latency_ms"] < answers[3]["latency_ms"]

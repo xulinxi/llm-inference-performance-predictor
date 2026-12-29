@@ -26,7 +26,7 @@ import sklearn
 import xgboost
 
 from perf_predictor import data
-from perf_predictor.features import ALL_FEATURES, MODEL_FEATURES, REQUEST_FEATURES, make_feature_frame
+from perf_predictor.features import ALL_FEATURES, MODEL_FEATURES, REQUEST_FEATURES, features_for, make_feature_frame
 from perf_predictor.modeling import build_model, cv_predict, evaluate, grouped_folds, split_train_test
 
 HERE = Path(__file__).resolve().parent
@@ -66,13 +66,13 @@ def main() -> None:
     for target in data.TARGETS:
         y = table[target].to_numpy(dtype=float)
         name, params = config[target]["model"], config[target]["params"]
-        model = build_model(name, params, args.n_jobs)
+        model = build_model(name, params, args.n_jobs, target)
 
         # 1. grouped cross-validation on the training shapes
         folds = grouped_folds(table["shape_id"].to_numpy()[train_idx], n_splits=5)
         cv_pred = cv_predict(model, X.iloc[train_idx], y[train_idx], folds)
         # 2. one final check on the held-out shapes
-        fitted = build_model(name, params, args.n_jobs).fit(X.iloc[train_idx], y[train_idx])
+        fitted = build_model(name, params, args.n_jobs, target).fit(X.iloc[train_idx], y[train_idx])
         test_pred = fitted.predict(X.iloc[test_idx])
         metrics[target] = {
             "model": name,
@@ -84,13 +84,14 @@ def main() -> None:
               f"test median APE {metrics[target]['test_unseen_shapes']['median_ape']:5.1f}%")
 
         # 3. the model that is shipped is trained on everything
-        models[target] = build_model(name, params, args.n_jobs).fit(X, y)
+        models[target] = build_model(name, params, args.n_jobs, target).fit(X, y)
 
     catalog = (table[CATALOG_COLUMNS].drop_duplicates("model_file")
                .sort_values(["n_params_m", "bits_per_weight"]).to_dict(orient="records"))
     artifact = {
         "models": models,
         "features": ALL_FEATURES,
+        "features_by_target": {target: features_for(target) for target in data.TARGETS},
         "request_features": REQUEST_FEATURES,
         "model_features": MODEL_FEATURES,
         "catalog": catalog,
