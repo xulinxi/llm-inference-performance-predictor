@@ -17,7 +17,7 @@ Capstone 2 project of the [DataTalks.Club Machine Learning Zoomcamp](https://git
 [API documentation](https://oy7giqclabv3u7a7arbc33xpbu0vzcub.lambda-url.us-east-1.on.aws/docs).
 The first request after a pause takes 6 to 16 seconds (cold start), later ones a fraction of a second.
 
-| Prediction page: estimate, explanation, model comparison | Dashboard: accuracy, monitoring, live requests |
+| Prediction page: estimate, explanation, model comparison | Dashboard: accuracy, monitoring, service health, live requests |
 |---|---|
 | [![prediction page](docs/img/predict.png)](docs/img/predict.png) | [![dashboard](docs/img/dashboard.png)](docs/img/dashboard.png) |
 
@@ -310,7 +310,7 @@ What else the notebook shows:
 ├── web/                      the web page and the dashboard served by predict.py (plain HTML and JavaScript)
 ├── monitoring/               drift.py: input drift (PSI) and prediction quality on fresh measurements
 ├── experiments/              track_mlflow.py (model comparison in MLflow), calibration.py (measurements a new model needs), model_checks.py (batch tail, output length, spread over base models)
-├── scripts/                  build_dashboard_data.py (writes web/dashboard.json), release_gate.py, check_live_parity.py, check_live_service.py
+├── scripts/                  build_dashboard_data.py (writes web/dashboard.json), release_gate.py, check_live_parity.py, check_live_service.py, alert_drill.py
 ├── tests/                    unit tests, API contract tests, model quality gate
 ├── deploy/                   AWS CloudFormation template, deploy / teardown scripts, smoke test
 ├── Dockerfile
@@ -531,6 +531,7 @@ To delete everything again (function, URL, role, logs and the image repository w
 | `GET /` | web page: prediction with its explanation, comparison of all models against a latency target, capacity and cost calculator |
 | `GET /dashboard` | web page: model quality, what drives the predictions, monitoring, and a live panel with the most recent requests |
 | `GET /activity` | the most recent `/predict` requests (at most 200) and their input drift against the training data |
+| `GET /service` | service health: server errors and response time of the API requests of the last 24 hours, and the alerts they raise |
 | `GET /version` | which model file (SHA-256) and which build are running; after an automatic deployment, the workflow run that built it |
 | `GET /docs` | interactive OpenAPI documentation |
 
@@ -673,13 +674,14 @@ uv run pytest
 | `tests/test_release_gate.py` | the release gate blocks a candidate that is worse on every request shape, passes one that is better, inside the noise or only negligibly worse, and gives no verdict when the test rows differ; the scheduled check alerts on an unhealthy service, on traffic outside the training range and on a live model that is not the committed one |
 | `tests/test_parity.py` | the parity check of a deployment: passes for the model the service runs, fails for wrong expected values and for another model file |
 | `tests/test_activity.py` | the request store: newest first, the DynamoDB item format, the request signature, errors of the store |
+| `tests/test_service_health.py` | service health: every API request leaves one record whatever its outcome (answered, refused, exception inside the service), pages and read-only routes do not; the alert rules fire on server errors and on slow answers and stay quiet on refused requests, on too few requests and on first requests of a new process; the service and the daily check reach the same verdict |
 | `tests/test_monitoring.py` | the drift checks: PSI on known distributions, and the report on the repository data raises its alert for split slots and for nothing else |
 | `tests/test_model_quality.py` | a **quality gate**: the build fails if a retrained model is worse on unseen request shapes than the limits in the file |
 | `tests/test_repository.py` | the repository is consistent: every file this README relies on exists, no document has unfinished text, the notebook is committed with the outputs of one complete run, and the shipped model is the one the notebook selected, with the same test error |
 
 GitHub Actions (`.github/workflows/ci.yml`) installs the locked dependencies, checks that
 `requirements.txt` is the export of `uv.lock`, runs the linter and the tests on the committed model,
-prints the monitoring report, retrains the model from the committed data, runs the release gate
+runs the alert drill (below), prints the monitoring report, retrains the model from the committed data, runs the release gate
 (the retrained model against the committed one), rebuilds the dashboard numbers and runs the tests
 again (including the quality gate).  A second job builds the Docker image on arm64 and on amd64 and
 runs the smoke test against the running container.
@@ -688,7 +690,7 @@ Two more workflows run on a schedule:
 
 | workflow | when | what it does |
 |---|---|---|
-| `monitor.yml` | every day, and on request | calls `scripts/check_live_service.py` against the deployed service: fails, and GitHub then e-mails the repository owner, when the service is down, when it runs another model file than the committed one, or when more than 20 % of the recent requests were outside the range the models were trained on |
+| `monitor.yml` | every day, and on request | calls `scripts/check_live_service.py` against the deployed service: fails, and GitHub then e-mails the repository owner, when the service is down, when it runs another model file than the committed one, when it answered too many of the API requests of the last 24 hours with a server error or too slowly ([service health](#service-health)), or when more than 20 % of the recent requests were outside the range the models were trained on |
 | `retrain.yml` | when the benchmark data, the model configuration or the modelling code changes; monthly; on request | trains a candidate next to the committed model, runs the release gate against the committed model and against the model that is live, runs all tests on the candidate and keeps it as a build artifact; then deploys it and checks the live answers (see below), except on the monthly run |
 
 **Release gate (`scripts/release_gate.py`).**  The headline errors are only known to about half a
@@ -764,9 +766,10 @@ Limits of the automation, on purpose or not yet done:
   numbers.
 * The third-party actions are pinned to commit hashes, because the `deploy` job can obtain AWS
   credentials.
-* `monitor.yml` watches the inputs only: it reports the PSI of the recent requests but does not fail
-  on it by default, because a demo that people try by hand never looks like the benchmark's request
-  mix, and it cannot judge prediction quality, which needs measured times.
+* `monitor.yml` watches the service (is it up, does it answer without server errors and fast enough)
+  and the inputs.  It reports the PSI of the recent requests but does not fail on it by default,
+  because a demo that people try by hand never looks like the benchmark's request mix, and it cannot
+  judge prediction quality, which needs measured times.
 
 ## Web page, dashboard, explanations, monitoring, experiment tracking
 
@@ -788,7 +791,8 @@ and writing the tokens for latency; for the time to first token only the first t
 are zero by construction.  A test checks that baseline times factors equals the prediction.
 
 **Dashboard (`GET /dashboard`).**  Test error and measurement noise, all model families side by side,
-mean absolute SHAP value per feature, and the two monitoring checks below.  Its numbers are in
+mean absolute SHAP value per feature, the two monitoring checks below, the service health and the
+live panel.  Its numbers are in
 `web/dashboard.json`, written by `uv run python scripts/build_dashboard_data.py` from the trained
 model, the notebook's model comparison and the benchmark data.
 
@@ -800,6 +804,68 @@ table, because a Lambda process lives for minutes and several run side by side. 
 calls are signed HTTPS requests written with the standard library
 ([`perf_predictor/activity.py`](perf_predictor/activity.py)): the AWS SDK would add about 80 MB to
 the image and to every cold start.  If the table does not answer, the prediction is still returned.
+
+<a id="service-health"></a>
+**Service health (`GET /service`).**  The checks above ask whether the *model* is still valid.  This
+one asks whether the *service* works: did it answer, and how fast.  A middleware in
+[`predict.py`](predict.py) times every request to `POST /predict`, `/explain` and `/recommend` and
+stores one record whatever the outcome: route, status code, response time, and whether it was the
+first request of a new process.  That is the shape of the `http.server.request.duration` metric in
+OpenTelemetry's HTTP conventions, a duration with the route and the status code attached (the
+method is always POST here).  The records go to the same store as the live panel (a second
+partition of the DynamoDB table), so this needs no new AWS resource, only one more small write per
+API request.  The clock stops before that write, so the caller waits slightly longer than the
+recorded time.  "Response time" is
+the time this service needs to answer, tens of milliseconds, not the latency it predicts.
+
+The dashboard shows the requests of the last 24 hours: how many, how many server errors, the 95th
+percentile of the response time, and every stored request as a dot.  The same numbers raise the
+alert of the daily check (`scripts/check_live_service.py`, `monitor.yml`):
+
+| alert | rule | why this rule |
+|---|---|---|
+| server errors | 3 or more answers with a 5xx status in 24 hours; or, with 20 or more requests, more than 5 % of them | the service validates its input, so a 5xx is a defect or a failing dependency, never the caller's mistake; a count works when traffic is too low for a share to mean anything |
+| slow answers | 95th percentile of the response time above 250 ms, over 20 or more requests | a warm request takes about 0.2 s seen from outside, of which about 0.1 s is opening the connection (15 warm requests timed on 29 December 2026), so 250 ms inside the service alone means something changed; the limit was set from these outside timings and is to be tightened once the service has recorded its own |
+
+What does *not* alert, by design: a 4xx answer (the service refused an invalid request, which is it
+working), a period with too few requests to state a share or a percentile, and the first request of
+a new process (shown as a ring in the chart, left out of the percentile).  The monitor's own
+requests and the pages are not counted as traffic.
+
+*Does the alert fire?*  The forced alert of `monitor.yml` proves that a failed check reaches a
+person.  The alert drill proves that the check fails when it should.  It starts the service on the
+local machine three times, sends each one 40 requests and runs the daily check against it; the
+faults are put into the drill's own process, the service has no switch that makes it fail:
+
+```bash
+uv run python scripts/alert_drill.py
+```
+
+```text
+== healthy: 40 requests, answers by status {200: 40}; check exit code 0, expected 0: as expected
+   * 40 API requests in the last 24 hours: 0 answered with a 5xx status, 0 refused with a 4xx status
+   * response time over 39 requests: median 1.9 ms, 95th percentile 2.3 ms (limit 250 ms)
+== failing: 40 requests, answers by status {200: 32, 500: 8}; check exit code 1, expected 1: as expected
+   * ALERT: 40 API requests in the last 24 hours: 8 answered with a 5xx status, 0 refused with a 4xx status (limits: fewer than 3, and at most 5% of 20 or more requests)
+   * response time over 39 requests: median 2 ms, 95th percentile 4 ms (limit 250 ms)
+== slow: 40 requests, answers by status {200: 40}; check exit code 1, expected 1: as expected
+   * ALERT: response time over 39 requests: median 314 ms, 95th percentile 317 ms (limit 250 ms)
+   * 40 API requests in the last 24 hours: 0 answered with a 5xx status, 0 refused with a 4xx status
+drill passed: the alert fires on server errors and on slow answers, and not on a healthy service
+```
+
+The drill runs in CI on every push.
+
+*What the service health check cannot see.*  The records are written by the service, so a request
+that never reaches it leaves none: one that the platform throttled, one that arrived while a new
+instance failed to start, and one cut off at the platform's 30-second timeout.  Starting a new
+instance (4.4 s in the one case timed on 29 December 2026) also happens before the service sees the request; the daily check
+measures it from outside and prints it.  Closing this gap takes the platform's own metrics
+(CloudWatch alarms on the function's errors, throttles and duration), which is not set up.  Two more
+limits follow from the traffic of a demo, a handful of requests a day: the percentile is often not
+stated at all, and an alert on how fast an error budget burns over two time windows (the usual way
+to alert on a service level objective, from Google's SRE workbook) would be computed from too few
+events to mean anything, so the rules above are plain counts and shares.
 
 **Monitoring (`monitoring/drift.py`).**
 

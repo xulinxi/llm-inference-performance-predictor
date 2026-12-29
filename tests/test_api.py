@@ -151,7 +151,8 @@ def test_every_prediction_writes_one_log_line_for_the_drift_monitor(caplog):
     finally:
         predict.request_log.removeHandler(caplog.handler)
     lines = [json.loads(record.getMessage()) for record in caplog.records if record.name == "perf_predictor.requests"]
-    assert len(lines) == 1
+    assert [line["event"] for line in lines] == ["predict", "request"]      # the second one is for the service health
+    assert lines[1]["route"] == "/predict" and lines[1]["status"] == 200
     assert lines[0]["event"] == "predict" and lines[0]["prompt_tokens"] == 321 and lines[0]["model_gb"] > 0
 
 
@@ -269,9 +270,12 @@ def test_a_failing_request_store_never_fails_a_prediction(monkeypatch):
         def recent(self, limit=200):
             raise predict.StoreError("no network")
 
+        add_request, recent_requests = add, recent
+
     monkeypatch.setattr(predict, "activity_store", Broken())
     assert client.post("/predict", json={"model": any_model(), **SHAPE}).status_code == 200
     assert client.get("/activity").status_code == 503
+    assert client.get("/service").status_code == 503
 
 
 def test_an_output_length_range_gives_a_latency_range():

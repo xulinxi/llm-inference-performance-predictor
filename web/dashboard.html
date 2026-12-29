@@ -60,6 +60,38 @@
 </section>
 
 <section>
+  <h2>Service health: did the service answer, and how fast?</h2>
+  <p class="lead">Every request to <code>POST /predict</code>, <code>/explain</code> and <code>/recommend</code> leaves
+    one record, whatever its outcome: route, status code and how long the service took to answer. The numbers
+    cover the last <span id="s-hours">24</span> hours. "Response time" is the time this service needs to answer,
+    not the latency it predicts.</p>
+  <div class="tiles">
+    <div class="tile"><div class="k">API requests</div><div class="v" id="s-n">...</div><div class="u" id="s-n-u"></div></div>
+    <div class="tile"><div class="k">Server errors (5xx)</div><div class="v" id="s-err">...</div><div class="u" id="s-err-u"></div></div>
+    <div class="tile"><div class="k">Response time, 95th percentile</div><div class="v" id="s-p95">...</div><div class="u" id="s-p95-u"></div></div>
+    <div class="tile"><div class="k">Alert state</div><div class="v" id="s-state" style="font-size:15px">...</div><div class="u" id="s-state-u"></div></div>
+  </div>
+  <div id="s-error" class="error" hidden></div>
+  <ul class="warnings" id="s-alerts" hidden></ul>
+  <h3>Response time of the stored requests, oldest to newest</h3>
+  <div id="s-chart"><svg id="s-svg" role="img" style="width:100%;height:auto;display:block"></svg><p class="note" id="s-empty" hidden>No API requests stored yet. Make a prediction on the Predict page.</p></div>
+  <div class="legend"><span><i style="background:var(--accent)"></i>answered (2xx)</span>
+    <span><i style="background:var(--warn)"></i>refused as invalid (4xx)</span>
+    <span><i style="background:var(--bad)"></i>server error (5xx)</span>
+    <span><i style="border:2px solid var(--quiet);background:none;border-radius:50%"></i>ring: first request of a new process</span>
+    <span>dashed line: alert limit for the 95th percentile</span></div>
+  <div class="cols">
+    <div><h3>Requests per route</h3><div class="scroll"><table id="s-routes"><thead><tr><th>Route</th><th class="num">Requests</th>
+      <th class="num">Server errors</th></tr></thead><tbody></tbody></table></div></div>
+    <div><h3>What raises the alert</h3><p class="note" id="s-rules" style="margin-top:0"></p></div>
+  </div>
+  <p class="note">What this cannot see: a request that never reaches the service (the platform throttled it, or a
+    new instance failed to start) and one that the platform cut off at its timeout leave no record here. Starting
+    a new instance (several seconds on AWS Lambda) happens before the service sees the request, so it is not in
+    these times either; the daily check measures it from outside.</p>
+</section>
+
+<section>
   <h2>Live: the most recent requests to this service</h2>
   <p class="lead">Unlike the sections above, this one changes: every prediction made on the Predict page or
     through <code>POST /predict</code> is stored and compared with the training data.</p>
@@ -194,7 +226,62 @@ function renderActivity(a) {
     recent.append(tr);
   }
 }
+function renderService(v) {
+  $("s-error").hidden = true; $("s-hours").textContent = v.hours;
+  const t = v.thresholds, enough = v.n >= t.min_requests, times = v.response_ms;
+  $("s-n").textContent = v.n.toLocaleString("en-US");
+  $("s-n-u").textContent = (v.newest ? "most recent: " + ago(v.newest) : "none yet") + (v.truncated ? "; only the newest " + v.stored + " are kept" : "");
+  $("s-err").textContent = String(v.server_errors);
+  $("s-err-u").textContent = (v.n ? pct(v.server_error_share * 100) + " of the requests; " : "") + v.client_errors + " refused as invalid (4xx)";
+  $("s-p95").textContent = times.n >= t.min_requests ? Math.round(times.p95) + " ms" : "n/a";
+  $("s-p95-u").textContent = times.n >= t.min_requests ? "median " + Math.round(times.p50) + " ms over " + times.n + " requests, limit " + t.response_ms_p95 + " ms"
+    : times.n ? "median " + Math.round(times.p50) + " ms; needs " + t.min_requests + " requests, has " + times.n : "no requests in the period";
+  const state = $("s-state"); clear(state);
+  state.append(el("span", "badge " + (v.alerts.length ? "bad" : "good"), v.alerts.length ? "alert" : "ok"));
+  $("s-state-u").textContent = v.alerts.length ? "the daily check would fail" : enough ? "all limits met" : "too few requests for shares and percentiles";
+  const alerts = $("s-alerts"); clear(alerts); alerts.hidden = !v.alerts.length;
+  for (const a of v.alerts) alerts.append(el("li", null, a));
+  $("s-rules").textContent = "The daily check fails, and GitHub e-mails the repository owner, when " + t.server_errors
+    + " or more requests of the period were answered with a 5xx status; or, once the period holds " + t.min_requests
+    + " requests, when more than " + (t.server_error_share * 100) + " % of them were, or when the 95th percentile of the "
+    + "response time is above " + t.response_ms_p95 + " ms. First requests of a new process are shown but left out of the percentile.";
+  const routes = $("s-routes").tBodies[0]; clear(routes);
+  for (const r of v.routes) { const tr = el("tr"); tr.append(el("td", null, r.route), el("td", "num", r.requests), el("td", "num", r.server_errors)); routes.append(tr); }
+  serviceChart(v);
+}
+function serviceChart(v) {
+  const svg = $("s-svg"); clear(svg);
+  const rows = v.recent.slice().reverse();
+  $("s-empty").hidden = rows.length > 0; svg.style.display = rows.length ? "block" : "none";
+  if (!rows.length) return;
+  const W = 1000, H = 190, L = 52, R = 8, T = 10, B = 22, limit = v.thresholds.response_ms_p95;
+  const top = Math.max(limit * 1.15, ...rows.map(r => r.response_ms)) * 1.05;
+  const x = i => L + (rows.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (rows.length - 1)), y = ms => T + (1 - ms / top) * (H - T - B);
+  const node = (tag, attrs) => { const e = document.createElementNS(svg.namespaceURI, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("aria-label", "Response time in milliseconds of the " + rows.length + " most recent API requests");
+  for (const tick of [0, top / 2, top]) {
+    svg.append(node("line", {x1: L, x2: W - R, y1: y(tick), y2: y(tick), stroke: "var(--line)", "stroke-width": 1}));
+    const label = node("text", {x: L - 6, y: y(tick) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--quiet)"});
+    label.textContent = Math.round(tick) + " ms"; svg.append(label);
+  }
+  svg.append(node("line", {x1: L, x2: W - R, y1: y(limit), y2: y(limit), stroke: "var(--quiet)", "stroke-width": 1.5, "stroke-dasharray": "6 4"}));
+  rows.forEach((r, i) => {
+    const color = r.status >= 500 ? "var(--bad)" : r.status >= 400 ? "var(--warn)" : "var(--accent)";
+    const dot = node("circle", {cx: x(i), cy: y(r.response_ms), r: r.first_of_process ? 4.5 : 3.2,
+      fill: r.first_of_process ? "none" : color, stroke: color, "stroke-width": r.first_of_process ? 2 : 0});
+    const title = node("title", {}); title.textContent = r.time.slice(0, 19).replace("T", " ") + " UTC, " + r.route + ", status " + r.status + ", " + r.response_ms + " ms";
+    dot.append(title); svg.append(dot);
+  });
+  for (const [i, anchor] of [[0, "start"], [rows.length - 1, "end"]]) {
+    const label = node("text", {x: x(i), y: H - 5, "text-anchor": anchor, "font-size": 11, fill: "var(--quiet)"});
+    label.textContent = rows[i].time.slice(5, 16).replace("T", " ") + " UTC"; svg.append(label);
+    if (rows.length === 1) break;
+  }
+}
 function loadActivity() {
+  fetch("/service").then(r => r.ok ? r.json() : r.json().then(b => { throw new Error(b.detail || "HTTP " + r.status); }))
+    .then(renderService).catch(e => { $("s-error").textContent = "Service health is not available: " + e.message; $("s-error").hidden = false; });
   fetch("/activity").then(r => r.ok ? r.json() : r.json().then(b => { throw new Error(b.detail || "HTTP " + r.status); }))
     .then(renderActivity).catch(e => { $("a-error").textContent = "Live data is not available: " + e.message; $("a-error").hidden = false; });
 }

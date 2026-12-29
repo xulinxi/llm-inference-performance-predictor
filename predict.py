@@ -10,6 +10,7 @@ Endpoints
     POST /predict     latency estimate for one request shape on one model
     POST /explain     the same estimate, split into the factors that produce it
     GET  /activity    the most recent /predict requests and their drift against the training data
+    GET  /service     service health: error share and response time of the API requests of the last day
     POST /recommend   which benchmarked models meet a latency target for a request shape
     GET  /version     which model file and which build are running
 
@@ -22,6 +23,7 @@ import hashlib
 import json
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Annotated
 
@@ -32,7 +34,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from perf_predictor.activity import StoreError, make_store, new_record, summarize
+from perf_predictor.activity import StoreError, make_store, new_record, new_request_record, summarize, summarize_service
 from perf_predictor.explain import explain
 from perf_predictor.features import MIN_DECODE_SHARE, make_feature_frame
 
@@ -67,9 +69,38 @@ app = FastAPI(
     title="LLM inference performance predictor",
     description="Predicts time to first token and end-to-end latency of llama.cpp requests "
                 "from the model file, its quantization and the request shape.",
-    version="1.3.0",
+    version="1.4.0",
     max_body_size=MAX_BODY_BYTES,
 )
+
+
+# Service health: every request to these routes leaves one record (route, status code, response time),
+# whatever its outcome.  The pages and the read-only routes are left out, so the daily check and a
+# visitor looking at the dashboard do not count as traffic.
+RECORDED_ROUTES = {"/predict", "/explain", "/recommend"}
+process = {"answered": 0}
+
+
+@app.middleware("http")
+async def record_request(request: Request, call_next):
+    """Time the request and store its outcome.  What this cannot see: a request that never reaches the
+    process (throttled, or the process failed to start) and one cut off by the platform's timeout."""
+    if request.method != "POST" or request.url.path not in RECORDED_ROUTES:
+        return await call_next(request)
+    started, status = time.perf_counter(), 500      # an exception that nothing handles becomes a 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        response_ms = (time.perf_counter() - started) * 1000      # the clock stops before the store is written
+        first, process["answered"] = process["answered"] == 0, process["answered"] + 1
+        record = new_request_record(request.url.path, status, response_ms, first)
+        request_log.info(json.dumps({"event": "request", **record}))
+        try:
+            activity_store.add_request(record)
+        except StoreError as error:
+            request_log.warning(json.dumps({"event": "activity_store_error", "detail": str(error)}))
 
 
 @app.exception_handler(RequestValidationError)
@@ -372,6 +403,16 @@ def activity() -> dict:
     except StoreError as error:
         raise HTTPException(status_code=503, detail=f"the request store did not answer: {error}") from error
     return summarize(records, reference, activity_store.name)
+
+
+@app.get("/service")
+def service() -> dict:
+    """Service health: error share and response time of the API requests of the last day (dashboard, daily alert)."""
+    try:
+        records = activity_store.recent_requests()
+    except StoreError as error:
+        raise HTTPException(status_code=503, detail=f"the request store did not answer: {error}") from error
+    return summarize_service(records, activity_store.name)
 
 
 @app.post("/explain")

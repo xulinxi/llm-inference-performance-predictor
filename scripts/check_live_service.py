@@ -2,7 +2,7 @@
 
     python3 scripts/check_live_service.py https://<service-url>
 
-Standard library only, read-only (three GET requests), so it runs anywhere.  The workflow
+Standard library only, read-only (four GET requests), so it runs anywhere.  The workflow
 .github/workflows/monitor.yml runs it every day; a non-zero exit fails the run and GitHub sends its
 "run failed" e-mail to the repository owner, which is the alert.
 
@@ -10,6 +10,10 @@ Alerts (exit code 1):
 * the service does not answer, or `/health` is not ok;
 * at least MIN_REQUESTS recent requests, and more than MAX_OUTSIDE_SHARE of them were outside the
   range the models were trained on (the service answered them with a warning);
+* service health (GET /service, the API requests of the last 24 hours): MAX_SERVER_ERRORS or more
+  answers with a 5xx status; or, with at least MIN_REQUESTS_FOR_RATES requests, more than
+  MAX_SERVER_ERROR_SHARE of them with a 5xx status, or a 95th percentile of the response time above
+  MAX_RESPONSE_MS_P95.  A 4xx answer is the service refusing an invalid request and is no alert;
 * with --fail-on-psi: a feature of the recent requests has a population stability index above 0.25;
 * with --model-file: the service runs another model file than the given one (GET /version).  The
   workflow passes the committed model, so the alert means "what is live is not what the repository
@@ -19,7 +23,9 @@ Alerts (exit code 1):
 PSI is always printed but only fails the check on request.  The public demo is used by hand, a few
 shapes at a time, which never looks like the benchmark's request mix; an alert that fires every day is
 an alert nobody reads.  What is not checked here: prediction quality.  That needs measured times
-(monitoring/drift.py), and nothing measures them on a schedule yet.
+(monitoring/drift.py), and nothing measures them on a schedule yet.  And the service only records the
+requests that reached it: one that the platform throttled or cut off at its timeout leaves no record
+(README, "What the service health check cannot see").
 """
 from __future__ import annotations
 
@@ -28,10 +34,17 @@ import hashlib
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 MIN_REQUESTS = 30
 MAX_OUTSIDE_SHARE = 0.20
+# The same limits as perf_predictor/activity.py, which marks them on the dashboard; a test keeps the two equal.
+MIN_REQUESTS_FOR_RATES = 20
+MAX_SERVER_ERROR_SHARE = 0.05
+MAX_SERVER_ERRORS = 3
+MAX_RESPONSE_MS_P95 = 250.0
 
 
 def get(base_url: str, path: str) -> dict:
@@ -61,6 +74,33 @@ def findings(health: dict, activity: dict, fail_on_psi: bool = False) -> tuple[l
     return alerts, notes
 
 
+def service_findings(service: dict) -> tuple[list[str], list[str]]:
+    """(alerts, notes) on the error share and the response time of the API requests of the last day."""
+    alerts, notes = [], []
+    n, errors, hours = service["n"], service["server_errors"], service["hours"]
+    line = (f"{n} API requests in the last {hours} hours: {errors} answered with a 5xx status, "
+            f"{service['client_errors']} refused with a 4xx status")
+    too_many = errors >= MAX_SERVER_ERRORS or (n >= MIN_REQUESTS_FOR_RATES and errors / n > MAX_SERVER_ERROR_SHARE)
+    (alerts if too_many else notes).append(
+        line + (f" (limits: fewer than {MAX_SERVER_ERRORS}, and at most {MAX_SERVER_ERROR_SHARE:.0%} "
+                f"of {MIN_REQUESTS_FOR_RATES} or more requests)" if too_many else ""))
+    if service.get("truncated"):
+        notes.append(f"the store returned its newest {service['stored']} requests, all younger than {hours} hours: "
+                     "the numbers cover less than the full period")
+    times = service["response_ms"]
+    if times["n"] >= MIN_REQUESTS_FOR_RATES:
+        line = (f"response time over {times['n']} requests: median {times['p50']:g} ms, 95th percentile "
+                f"{times['p95']:g} ms (limit {MAX_RESPONSE_MS_P95:g} ms)")
+        (alerts if times["p95"] > MAX_RESPONSE_MS_P95 else notes).append(line)
+    elif times["n"]:
+        notes.append(f"response time over {times['n']} requests: median {times['p50']:g} ms; fewer than "
+                     f"{MIN_REQUESTS_FOR_RATES} requests, no statement about the 95th percentile")
+    first = service["first_of_process"]
+    if first["n"]:
+        notes.append(f"{first['n']} first requests of a new process, median {first['p50']:g} ms (not in the percentile)")
+    return alerts, notes
+
+
 def model_findings(version: dict, model_file: str) -> tuple[list[str], list[str]]:
     """Is the model file of the service the given one?"""
     with open(model_file, "rb") as file:
@@ -81,7 +121,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force-alert", action="store_true", help="fail on purpose, to test that the alert arrives")
     args = parser.parse_args(argv)
     try:
-        alerts, notes = findings(get(args.base_url, "/health"), get(args.base_url, "/activity"), args.fail_on_psi)
+        started = time.perf_counter()
+        health = get(args.base_url, "/health")
+        health_s = time.perf_counter() - started
+        alerts, notes = findings(health, get(args.base_url, "/activity"), args.fail_on_psi)
+        notes.insert(0, f"/health answered in {health_s:.1f} s, seen from here (includes starting a new instance)")
+        try:
+            service_alerts, service_notes = service_findings(get(args.base_url, "/service"))
+            alerts, notes = alerts + service_alerts, notes + service_notes
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+            notes.append("the service has no /service route (a build from before the service health check)")
         if args.model_file:
             model_alerts, model_notes = model_findings(get(args.base_url, "/version"), args.model_file)
             alerts, notes = alerts + model_alerts, notes + model_notes

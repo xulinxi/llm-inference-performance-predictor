@@ -1,8 +1,10 @@
 name: Monitor the live service
 
-# Every day: is the deployed service up, does it run the model that is committed here, and is its
-# traffic still inside the range the model was trained on?  A failed run is the alert: GitHub e-mails the repository owner about failed scheduled
-# runs.  The check only reads (GET /health, GET /version, GET /activity).  Disable this workflow after
+# Every day: is the deployed service up, does it run the model that is committed here, did it answer
+# the API requests of the last 24 hours without server errors and fast enough, and is its traffic
+# still inside the range the model was trained on?  A failed run is the alert: GitHub e-mails the
+# repository owner about failed scheduled runs.  The check only reads (GET /health, GET /version,
+# GET /activity, GET /service).  Disable this workflow after
 # deploy/teardown.sh, or it will report the missing service every day.
 
 on:

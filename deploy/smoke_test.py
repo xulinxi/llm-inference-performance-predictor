@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 
 
@@ -79,6 +80,17 @@ def main() -> None:
     n_ok = sum(c["meets_target"] for c in candidates)
     print(f"POST /recommend  {ms:7.0f} ms  {target}\n      -> recommended {recommendation['recommended']}, "
           f"{n_ok} of {len(candidates)} models meet the target")
+    try:
+        service, ms = call(base_url, "/service")
+    except urllib.error.HTTPError as error:      # an image from before the service health check (a rollback)
+        assert error.code == 404, error
+        print("GET  /service    not in this build")
+    else:
+        assert service["n"] >= 3 and service["routes"], "the requests made above are missing from the service health"
+        times = service["response_ms"]
+        print(f"GET  /service    {ms:7.0f} ms  {service['n']} API requests in {service['hours']} hours, "
+              f"{service['server_errors']} server errors, response time median {times['p50']} ms "
+              f"over {times['n']}; alerts: {service['alerts'] or 'none'}")
     print("smoke test passed")
 
 
