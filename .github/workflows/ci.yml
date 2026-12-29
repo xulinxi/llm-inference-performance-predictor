@@ -32,6 +32,8 @@ jobs:
         run: uv run python -m monitoring.drift
       - name: Retrain the model from the committed benchmark data
         run: uv run python train.py
+      - name: Rebuild the dashboard numbers for the retrained model
+        run: uv run python scripts/build_dashboard_data.py
       - name: The same tests on the retrained model (includes the model quality gate)
         run: uv run pytest -q
 
