@@ -22,6 +22,7 @@ def test_documents_have_no_unfilled_placeholders(document):
     "data/experiments/rejected_runs.csv",
     "deploy/cloudformation.yaml", "deploy/deploy.sh", "deploy/teardown.sh", "deploy/smoke_test.py",
     "web/index.html", "web/dashboard.html", "web/style.css", "web/dashboard.json", "perf_predictor/explain.py",
+    "perf_predictor/activity.py",
     "monitoring/drift.py", "scripts/build_dashboard_data.py", "experiments/track_mlflow.py",
 ])
 def test_files_the_readme_relies_on_are_committed(path):

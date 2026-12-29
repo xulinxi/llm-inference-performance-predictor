@@ -226,7 +226,8 @@ What else the notebook shows:
 │   ├── data.py               raw CSV -> cleaned table with one row per batch
 │   ├── features.py           feature engineering (identical at training and serving time)
 │   ├── modeling.py           metrics, grouped validation, model families
-│   └── explain.py            per-prediction explanations (SHAP values of the trees, terms of the formula)
+│   ├── explain.py            per-prediction explanations (SHAP values of the trees, terms of the formula)
+│   └── activity.py           store of recent requests (memory or DynamoDB) and the drift index of the live panel
 ├── models/                   trained model, its evaluation numbers and the comparison of all model families
 ├── data/
 │   ├── README.md             data dictionary and collection method
@@ -409,6 +410,7 @@ Everything is defined in one CloudFormation stack, [`deploy/cloudformation.yaml`
 | two Lambda permissions | allow anyone to invoke the function through its URL, and only through the URL |
 | IAM role | lets the function write its own logs and nothing else |
 | CloudWatch log group | function logs, kept for 14 days |
+| DynamoDB table | the recent `/predict` requests behind the dashboard's live panel; billed per request, items expire after 30 days |
 
 ### Deploy it to your own AWS account
 
@@ -441,7 +443,8 @@ To delete everything again (function, URL, role, logs and the image repository w
 | `POST /explain` | the same estimate split into the factors that produce it (exact SHAP values of the boosted trees, as multipliers; for latency also the mechanistic formula term by term) |
 | `POST /recommend` | all benchmarked models for a request shape and a latency target: predicted times, a `meets_target` flag and the recommended model |
 | `GET /` | web page: prediction with its explanation, comparison of all models against a latency target, capacity and cost calculator |
-| `GET /dashboard` | web page: model quality, what drives the predictions, monitoring |
+| `GET /dashboard` | web page: model quality, what drives the predictions, monitoring, and a live panel with the most recent requests |
+| `GET /activity` | the most recent `/predict` requests (at most 200) and their input drift against the training data |
 | `GET /docs` | interactive OpenAPI documentation |
 
 `POST /predict` takes either the name of a benchmarked model file (`model`) or, for a model that was
@@ -555,6 +558,7 @@ uv run pytest
 | `tests/test_data.py`, `test_features.py`, `test_modeling.py` | cleaning rules, feature engineering, validation splits and every model family, on small synthetic data |
 | `tests/test_benchmark_helpers.py` | the slot mapping of the benchmark harness |
 | `tests/test_api.py` | the service contract: status codes, validation errors (unknown fields, NaN and infinity, oversized bodies), warnings, monotonic behaviour (longer answers and bigger models are slower); every explanation multiplies out to its prediction; the web pages are served and load nothing from other hosts |
+| `tests/test_activity.py` | the request store: newest first, the DynamoDB item format, the request signature, errors of the store |
 | `tests/test_monitoring.py` | the drift checks: PSI on known distributions, and the report on the repository data raises its alert for split slots and for nothing else |
 | `tests/test_model_quality.py` | a **quality gate**: the build fails if a retrained model is worse on unseen request shapes than the limits in the file |
 | `tests/test_repository.py` | the repository is consistent: every file this README relies on exists, no document has unfinished text, the notebook is committed with the outputs of one complete run, and the shipped model is the one the notebook selected, with the same test error |
@@ -588,6 +592,15 @@ tokens), in milliseconds.  A test checks that baseline times factors equals the 
 mean absolute SHAP value per feature, and the two monitoring checks below.  Its numbers are in
 `web/dashboard.json`, written by `uv run python scripts/build_dashboard_data.py` from the trained
 model, the notebook's model comparison and the benchmark data.
+
+**Live panel (`GET /activity`).**  The last section of the dashboard is not static: every answered
+`/predict` request is stored (time, request shape, model, estimate; nothing about the caller) and the
+panel shows how many there were, which models were asked for, and the PSI of the last 200 requests
+against the training data.  Locally the requests live in memory.  On AWS they go to a DynamoDB
+table, because a Lambda process lives for minutes and several run side by side.  The two DynamoDB
+calls are signed HTTPS requests written with the standard library
+([`perf_predictor/activity.py`](perf_predictor/activity.py)): the AWS SDK would add about 80 MB to
+the image and to every cold start.  If the table does not answer, the prediction is still returned.
 
 **Monitoring (`monitoring/drift.py`).**
 

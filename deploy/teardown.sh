@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Delete everything deploy.sh created (the stack owns the ECR repository and its
-# images, the Lambda function and its URL, the IAM role and the log group).
+# images, the Lambda function and its URL, the IAM role, the log group and the
+# DynamoDB table of the dashboard's live panel).
 #
 #   ./deploy/teardown.sh
 #

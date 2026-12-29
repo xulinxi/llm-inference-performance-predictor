@@ -25,6 +25,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from perf_predictor.activity import PSI_HIGH, PSI_MODERATE, psi_against_bins, psi_level, reference_bins
 from perf_predictor.data import load_modeling_table
 from perf_predictor.features import REQUEST_FEATURES, make_feature_frame
 from perf_predictor.modeling import evaluate
@@ -32,26 +33,13 @@ from perf_predictor.modeling import evaluate
 ROOT = Path(__file__).resolve().parents[1]
 SLOT_EXPERIMENT = ROOT / "data" / "experiments" / "slot_layout.csv"
 MODEL_PATH = ROOT / "models" / "latency_model.joblib"
-PSI_MODERATE, PSI_HIGH = 0.1, 0.25
 QUALITY_ALERT_FACTOR = 2.0   # alert when the error is more than twice the test error
 DRIFT_FEATURES = REQUEST_FEATURES + ["model_gb"]
 
 
 def psi(reference, current, bins: int = 10) -> float:
     """Population stability index of `current` against `reference` (quantile bins of the reference)."""
-    reference, current = np.asarray(reference, dtype=float), np.asarray(current, dtype=float)
-    edges = np.unique(np.quantile(reference, np.linspace(0, 1, bins + 1)))
-    if len(edges) < 3:  # (almost) constant reference: compare the share of equal values
-        edges = np.array([-np.inf, reference.min() + 1e-9, np.inf])
-    edges[0], edges[-1] = -np.inf, np.inf
-    ref_share = np.histogram(reference, edges)[0] / len(reference)
-    cur_share = np.histogram(current, edges)[0] / len(current)
-    ref_share, cur_share = np.clip(ref_share, 1e-4, None), np.clip(cur_share, 1e-4, None)
-    return float(np.sum((cur_share - ref_share) * np.log(cur_share / ref_share)))
-
-
-def psi_level(value: float) -> str:
-    return "high" if value > PSI_HIGH else "moderate" if value > PSI_MODERATE else "none"
+    return psi_against_bins(reference_bins(reference, bins), current)
 
 
 def input_drift(reference: pd.DataFrame, current: pd.DataFrame, features: list[str] = DRIFT_FEATURES) -> list[dict]:
@@ -146,6 +134,8 @@ def repository_report() -> dict:
              "simulated": True, "features": input_drift(reference, simulated_long_prompt_traffic(reference))},
         ],
         "prediction_quality": quality,
+        # what the service needs to compute the same index for its own recent requests (GET /activity)
+        "reference_bins": {name: reference_bins(reference[name]) for name in DRIFT_FEATURES},
     }
 
 

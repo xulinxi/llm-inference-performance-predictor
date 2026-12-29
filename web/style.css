@@ -70,3 +70,4 @@ tr.best td { background: var(--accent-soft); }
 code { font-size: 12.5px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 footer { color: var(--quiet); font-size: 12.5px; margin-top: 8px; }
 a { color: var(--accent); }
+td.nowrap { white-space: nowrap; }

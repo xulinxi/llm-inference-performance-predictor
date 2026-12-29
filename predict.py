@@ -9,6 +9,7 @@ Endpoints
     GET  /models      the model files the service knows by name (the "catalog")
     POST /predict     latency estimate for one request shape on one model
     POST /explain     the same estimate, split into the factors that produce it
+    GET  /activity    the most recent /predict requests and their drift against the training data
     POST /recommend   which benchmarked models meet a latency target for a request shape
 
 The service only loads models/latency_model.joblib (written by train.py); it
@@ -29,6 +30,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from perf_predictor.activity import StoreError, make_store, new_record, summarize
 from perf_predictor.explain import explain
 from perf_predictor.features import MIN_DECODE_SHARE, make_feature_frame
 
@@ -45,6 +47,10 @@ if not request_log.handlers:
     request_log.addHandler(logging.StreamHandler())
     request_log.setLevel(logging.INFO)
     request_log.propagate = False
+
+# The same requests, kept for the live panel of the dashboard (GET /activity): in a DynamoDB table on
+# AWS, in memory elsewhere.  A failing store never fails a prediction.
+activity_store = make_store()
 
 artifact = joblib.load(MODEL_PATH)
 MODELS = artifact["models"]
@@ -305,10 +311,24 @@ def predict(request: PredictRequest) -> PredictResponse:
     model_gb = descriptor["n_params_m"] * 1e6 * descriptor["bits_per_weight"] / 8 / 1e9
     request_log.info(json.dumps({"event": "predict", **shape, "model_file": name, "model_gb": round(model_gb, 4),
                                  "latency_ms": prediction.latency_ms, "ttft_ms": prediction.ttft_ms}))
-    return PredictResponse(
-        **prediction.model_dump(), model=name, known_model=known,
-        warnings=extrapolation_warnings({**shape, **descriptor}, known) + notes,
-    )
+    range_warnings = extrapolation_warnings({**shape, **descriptor}, known)
+    try:
+        activity_store.add(new_record(shape, name if known else None, model_gb, prediction.latency_ms,
+                                      prediction.ttft_ms, bool(range_warnings)))
+    except StoreError as error:
+        request_log.warning(json.dumps({"event": "activity_store_error", "detail": str(error)}))
+    return PredictResponse(**prediction.model_dump(), model=name, known_model=known, warnings=range_warnings + notes)
+
+
+@app.get("/activity")
+def activity() -> dict:
+    """The most recent /predict requests and their drift against the training data (dashboard, live panel)."""
+    reference = json.loads((WEB_DIR / "dashboard.json").read_text())["monitoring"]["reference_bins"]
+    try:
+        records = activity_store.recent()
+    except StoreError as error:
+        raise HTTPException(status_code=503, detail=f"the request store did not answer: {error}") from error
+    return summarize(records, reference, activity_store.name)
 
 
 @app.post("/explain")

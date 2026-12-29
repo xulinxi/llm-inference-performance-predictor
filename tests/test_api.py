@@ -247,3 +247,28 @@ def test_recommend_warns_outside_the_benchmarked_range():
                                            "max_latency_ms": 20000}).json()
     assert any("prompt_tokens" in warning for warning in body["warnings"])
     assert any("probably longer" in warning for warning in body["warnings"])
+
+
+def test_a_prediction_shows_up_in_the_live_activity():
+    before = client.get("/activity").json()["n"]
+    client.post("/predict", json={"model": any_model(), "prompt_tokens": 777, "output_tokens": 33, "concurrency": 3})
+    live = client.get("/activity").json()
+    assert live["n"] == min(before + 1, live["window"])
+    newest = live["recent"][0]
+    assert (newest["prompt_tokens"], newest["output_tokens"], newest["concurrency"]) == (777, 33, 3)
+    assert {row["feature"] for row in live["features"]} == {"prompt_tokens", "output_tokens", "concurrency", "model_gb"}
+
+
+def test_a_failing_request_store_never_fails_a_prediction(monkeypatch):
+    class Broken:
+        name = "broken"
+
+        def add(self, record):
+            raise predict.StoreError("no network")
+
+        def recent(self, limit=200):
+            raise predict.StoreError("no network")
+
+    monkeypatch.setattr(predict, "activity_store", Broken())
+    assert client.post("/predict", json={"model": any_model(), **SHAPE}).status_code == 200
+    assert client.get("/activity").status_code == 503

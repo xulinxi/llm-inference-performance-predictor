@@ -57,6 +57,28 @@
   <p class="note" id="drift-note"></p>
 </section>
 
+<section>
+  <h2>Live: the most recent requests to this service</h2>
+  <p class="lead">Unlike the sections above, this one changes: every prediction made on the Predict page or
+    through <code>POST /predict</code> is stored and compared with the training data.</p>
+  <div class="tiles">
+    <div class="tile"><div class="k">Requests in the window</div><div class="v" id="a-n">...</div><div class="u" id="a-n-u"></div></div>
+    <div class="tile"><div class="k">Most recent request</div><div class="v" id="a-new">...</div><div class="u" id="a-new-u"></div></div>
+    <div class="tile"><div class="k">Outside the training range</div><div class="v" id="a-out">...</div><div class="u">requests that got a warning</div></div>
+    <div class="tile"><div class="k">Stored in</div><div class="v" id="a-store" style="font-size:15px">...</div><div class="u"><button id="a-refresh" type="button">Refresh</button></div></div>
+  </div>
+  <div id="a-error" class="error" hidden></div>
+  <h3>Input drift of the live requests</h3>
+  <div class="scroll"><table id="a-drift"><thead><tr><th>Feature</th><th class="num">PSI</th>
+    <th class="num">Median in training</th><th class="num">Median in the window</th><th>Drift</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="a-drift-note"></p>
+  <div class="cols">
+    <div><h3>Models asked for</h3><div class="bars" id="a-models"></div></div>
+    <div><h3>Last requests</h3><div class="scroll"><table id="a-recent"><thead><tr><th>Time (UTC)</th><th>Model</th>
+      <th class="num">Prompt</th><th class="num">Output</th><th class="num">Conc.</th><th class="num">Latency (ms)</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
 <footer id="foot"></footer>
 </main>
 <script>
@@ -132,6 +154,48 @@ function render(d) {
   $("foot").textContent = "Numbers from web/dashboard.json, written by scripts/build_dashboard_data.py from the trained model, "
     + "the notebook's model comparison and the benchmark data.";
 }
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+function ago(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  return s < 90 ? Math.round(s) + " s ago" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 172800 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago";
+}
+function renderActivity(a) {
+  $("a-error").hidden = true;
+  $("a-n").textContent = a.n.toLocaleString("en-US"); $("a-n-u").textContent = "the last " + a.window + " at most";
+  $("a-new").textContent = a.newest ? ago(a.newest) : "none yet";
+  $("a-new-u").textContent = a.oldest ? "oldest in the window: " + ago(a.oldest) : "make a prediction on the Predict page";
+  $("a-out").textContent = a.n ? pct(a.outside_training_range / a.n * 100, 0) : "n/a";
+  $("a-store").textContent = a.store;
+  const body = $("a-drift").tBodies[0]; clear(body);
+  for (const f of a.features) {
+    const tr = el("tr"), badge = el("td");
+    if (f.drift) badge.append(el("span", "badge " + ({none: "good", moderate: "warn", high: "bad"})[f.drift], f.drift));
+    else badge.textContent = "too few requests";
+    tr.append(el("td", null, NAMES[f.feature] || f.feature), el("td", "num", f.psi == null ? "n/a" : f.psi.toFixed(3)),
+              el("td", "num", f.reference_median.toFixed(2)), el("td", "num", f.current_median.toFixed(2)), badge);
+    body.append(tr);
+  }
+  $("a-drift-note").textContent = "The index is computed once the window holds " + a.min_requests_for_psi
+    + " requests. Drift here is expected and harmless: visitors try a few shapes by hand, which is not the "
+    + "mix the model was trained on. In production a high value would mean the estimates deserve less trust.";
+  const models = $("a-models"); clear(models);
+  const top = a.models.length ? a.models[0].requests : 1;
+  for (const m of a.models) bar(models, m.model_file, m.requests, top, String(m.requests));
+  const recent = $("a-recent").tBodies[0]; clear(recent);
+  for (const r of a.recent) {
+    const tr = el("tr");
+    tr.append(el("td", "nowrap", r.time.slice(5, 19).replace("T", " ")), el("td", null, r.model_file || "custom descriptor"),
+              el("td", "num", r.prompt_tokens), el("td", "num", r.output_tokens), el("td", "num", r.concurrency),
+              el("td", "num", Math.round(r.latency_ms).toLocaleString("en-US")));
+    recent.append(tr);
+  }
+}
+function loadActivity() {
+  fetch("/activity").then(r => r.ok ? r.json() : r.json().then(b => { throw new Error(b.detail || "HTTP " + r.status); }))
+    .then(renderActivity).catch(e => { $("a-error").textContent = "Live data is not available: " + e.message; $("a-error").hidden = false; });
+}
+$("a-refresh").addEventListener("click", loadActivity);
+loadActivity();
 fetch("/dashboard.json").then(r => r.json()).then(render).catch(e => { $("error").textContent = e.message; $("error").hidden = false; });
 </script>
 </body>

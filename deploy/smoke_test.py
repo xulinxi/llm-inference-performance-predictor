@@ -61,6 +61,11 @@ def main() -> None:
     assert dashboard["trained_at"] == health["trained_at"], "the dashboard numbers belong to another model"
     print(f"GET  /dashboard.json {ms:3.0f} ms  numbers of the model trained {dashboard['trained_at']}")
 
+    live, ms = call(base_url, "/activity")
+    assert live["n"] >= 1 and live["recent"][0]["prompt_tokens"] == request["prompt_tokens"], \
+        "the prediction made above is missing from the recent requests"
+    print(f"GET  /activity   {ms:7.0f} ms  {live['n']} recent requests, stored in: {live['store']}")
+
     target = {"prompt_tokens": 800, "output_tokens": 150, "concurrency": 4, "max_latency_ms": 3000}
     recommendation, ms = call(base_url, "/recommend", target)
     candidates = recommendation["candidates"]

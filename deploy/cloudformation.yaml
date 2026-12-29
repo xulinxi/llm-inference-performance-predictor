@@ -1,7 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   LLM inference performance predictor: a FastAPI service packaged as a container
-  image, running on AWS Lambda behind a public Lambda function URL.
+  image, running on AWS Lambda behind a public Lambda function URL, with a small
+  DynamoDB table for the dashboard's live panel.
   Deployed in two steps by deploy/deploy.sh: first only the ECR repository
   (ImageUri empty), then, once an image has been pushed, the service itself.
 
@@ -55,6 +56,28 @@ Resources:
             ]
           }
 
+  # The /predict requests behind the live panel of the dashboard.  Billed per request (no fixed cost,
+  # nothing when idle); items delete themselves 30 days after they were written.
+  RequestTable:
+    Type: AWS::DynamoDB::Table
+    Condition: DeployService
+    Properties:
+      TableName: !Sub ${ServiceName}-requests
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
   LogGroup:
     Type: AWS::Logs::LogGroup
     Condition: DeployService
@@ -75,7 +98,7 @@ Resources:
               Service: lambda.amazonaws.com
             Action: sts:AssumeRole
       Policies:
-        - PolicyName: write-own-logs      # the function can write its logs and nothing else
+        - PolicyName: write-own-logs      # the function can write its logs, add and read its request records, nothing else
           PolicyDocument:
             Version: "2012-10-17"
             Statement:
@@ -84,6 +107,15 @@ Resources:
                   - logs:CreateLogStream
                   - logs:PutLogEvents
                 Resource: !Sub ${LogGroup.Arn}
+        - PolicyName: own-request-table
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:Query
+                Resource: !Sub ${RequestTable.Arn}
 
   Function:
     Type: AWS::Lambda::Function
@@ -102,6 +134,9 @@ Resources:
       ReservedConcurrentExecutions: !If [LimitConcurrency, !Ref MaxConcurrency, !Ref "AWS::NoValue"]
       LoggingConfig:
         LogGroup: !Ref LogGroup
+      Environment:
+        Variables:
+          REQUEST_TABLE: !Ref RequestTable
 
   FunctionUrl:
     Type: AWS::Lambda::Url
