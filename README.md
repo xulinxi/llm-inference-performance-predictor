@@ -53,7 +53,8 @@ flowchart LR
 9. [Tests and CI](#tests-and-ci)
 10. [Web page, dashboard, explanations, monitoring, experiment tracking](#web-page-dashboard-explanations-monitoring-experiment-tracking)
 11. [Limitations and next steps](#limitations-and-next-steps)
-12. [License](#license)
+12. [Related work](#related-work)
+13. [License](#license)
 
 ## The problem
 
@@ -250,7 +251,7 @@ What else the notebook shows:
 ├── docs/img/                 screenshots of the two pages, shown at the top of this README
 ├── web/                      the web page and the dashboard served by predict.py (plain HTML and JavaScript)
 ├── monitoring/               drift.py: input drift (PSI) and prediction quality on fresh measurements
-├── experiments/              track_mlflow.py: logs the model comparison to MLflow
+├── experiments/              track_mlflow.py: logs the model comparison to MLflow; calibration.py: how many measurements a new model needs
 ├── scripts/                  build_dashboard_data.py (writes web/dashboard.json), release_gate.py, check_live_service.py
 ├── tests/                    unit tests, API contract tests, model quality gate
 ├── deploy/                   AWS CloudFormation template, deploy / teardown scripts, smoke test
@@ -614,7 +615,9 @@ and update the code of the one function, nothing else (`GitHubDeployRole` in
 [`deploy/cloudformation.yaml`](deploy/cloudformation.yaml)).  To set it up in your own account:
 
 ```bash
-GITHUB_REPOSITORY=<owner>/<repository> CREATE_GITHUB_OIDC_PROVIDER=true ./deploy/deploy.sh
+# the repository exactly as GitHub writes it into its identity tokens ("owner/name", or "owner@id/name@id")
+SUBJECT="$(gh api repos/<owner>/<repository>/actions/oidc/customization/sub --jq .sub_claim_prefix)"
+GITHUB_REPOSITORY="${SUBJECT#repo:}" CREATE_GITHUB_OIDC_PROVIDER=true ./deploy/deploy.sh
 gh secret set AWS_DEPLOY_ROLE_ARN --body "$(aws cloudformation describe-stacks --stack-name llm-perf-predictor \
   --query "Stacks[0].Outputs[?OutputKey=='GitHubDeployRoleArn'].OutputValue" --output text)"
 ```
@@ -753,12 +756,81 @@ The notebook remains the record of how the shipped models were selected.
 * **Seven base models.**  That is enough to learn how latency depends on the request shape, but few
   for learning how it depends on the architecture.  For a base model that was never benchmarked the
   error grows to 17.7 % (latency) and 28.1 % (time to first token), for a new quantization of a known
-  base model to 10.7 % and 14.2 % (notebook, section 7).
+  base model to 10.7 % and 14.2 % (notebook, section 7).  A few measurements of the new model repair
+  much of this, see the calibration experiment below.
 * **No extrapolation.**  The tree models stop growing above the benchmarked ranges (prompts up to
   about 3000 tokens, outputs up to about 380, models up to 3.2 billion parameters), so estimates
   beyond them are probably too low.  The service answers anyway and says so in its `warnings`.
 * **Speed only.**  The project predicts how fast a model answers, not how well.  A router would
   combine these predictions with a quality score per model.
+
+### Calibration: what a few measurements of a new model buy
+
+The largest error above is for a base model the benchmark has never seen.  A new model can be
+measured, though, and a handful of requests takes seconds, so the practical question is how many
+measurements it needs.  [`experiments/calibration.py`](experiments/calibration.py) answers it with the
+existing data: each of the 7 base models is held out in turn, the two shipped model configurations
+are trained on the 72 training request shapes of the other 6, and for every file of the held-out
+model the predictions are corrected with *k* of its measured batches and scored on its 36 test
+request shapes.  Those shapes are used neither for training nor for the correction, so both the
+model and the request shapes are new.  The correction is one factor per model file, the median ratio
+of measured to predicted time.  Each case is repeated with 30 random draws of the *k* batches.
+
+Mean error (MAPE) on unseen request shapes of an unseen base model, by number of measured batches:
+
+| target | 0 | 1 | 2 | 3 | 5 | 10 | 20 | benchmarked models |
+|---|---|---|---|---|---|---|---|---|
+| latency | 17.8 % | 13.1 % | 11.4 % | 10.7 % | 10.1 % | 9.5 % | 9.2 % | 5.8 % |
+| time to first token | 28.1 % | 25.6 % | 19.0 % | 17.3 % | 16.2 % | 15.2 % | 14.7 % | 12.7 % |
+
+![calibration curve](docs/img/calibration.png)
+
+The column 0 repeats the leave-one-base-model-out check of the notebook (17.7 % and 28.1 %) with a
+slightly different protocol: here the error is averaged per model file and only over the test shapes.
+
+What this shows:
+
+* **Five measured batches cut the error by about 40 %**: latency from 17.8 % to 10.1 %, time to
+  first token from 28.1 % to 16.2 %.  Most of the gain comes from the first two or three.
+* **The curve flattens after about ten, and a gap to the benchmarked models remains**: 9.2 % against
+  5.8 % for latency and 14.7 % against 12.7 % for time to first token with 20 batches.  One factor
+  fixes the overall speed of a new model, not how its speed depends on the request shape.
+* **A second parameter does not help at this size.**  Fitting a slope as well (a line in log-log space)
+  is worse with 5 batches (11.4 % against 10.1 % for latency, 20.0 % against 16.2 % for time to first
+  token) and no better with 20 (9.3 % and 15.0 %): with few points the extra freedom fits noise.
+* It does not help every model.  `llama-3.2-3b` is already predicted within 7.5 % without any
+  measurement, and five noisy measurements leave it at 8.1 %.
+  The numbers per base model are in
+  [`experiments/calibration_results.json`](experiments/calibration_results.json).
+
+This is the "estimate first, then correct with a few measurements" recipe of profiling-based
+performance predictors (see [Related work](#related-work)), tested here on held-out models.  It is an
+offline experiment: the service does not accept calibration measurements yet.  Limits: 7 base models
+on one machine, and the calibration batches come from the same benchmark run as the scored ones.
+
+```bash
+uv run python experiments/calibration.py     # a few seconds; rewrites the results file and the figure
+```
+
+## Related work
+
+Predicting LLM inference performance is an active area with far larger systems than this project.
+The list places the project; the errors quoted are the ones the authors report, on other hardware,
+workloads and error definitions, so they cannot be ranked against the numbers above.
+
+| Work | What it does | Difference to this project |
+|---|---|---|
+| [AIConfigurator](https://arxiv.org/abs/2601.06288), continued as NVIDIA [AISim](https://github.com/ai-dynamo/aisimulate) | predicts serving performance from a database of measured low-level operations and searches for a deployment configuration, without running the GPU | data-centre GPUs, several serving frameworks, multi-GPU; this project is one machine, measured end to end |
+| [KernelSight-LM](https://arxiv.org/abs/2606.28565) | a simulator whose kernel model is an analytical (roofline) estimate with a learned efficiency term; a second prediction tier calibrates on the target hardware | the closest in method to the hybrid model here; the calibration experiment above tests the same second step for new *models* instead of new GPUs |
+| [WattGPU](https://arxiv.org/abs/2607.02391) | predicts power draw and inter-token latency from public model metadata and GPU specifications only, evaluated on GPUs and models left out of training | generalizes across hardware, which this project cannot: it has one machine |
+| [Vidur](https://arxiv.org/abs/2405.05465) | a simulator of an LLM serving cluster, including request arrivals and scheduling | models queueing; here all requests of a batch start together |
+| [Predicted-latency routing in GKE Inference Gateway](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/use-predicted-latency-based-routing) and [llm-d](https://llm-d.ai/blog/predicted-latency-based-scheduling-for-llms) | a latency model trained online on live server state (queue, running requests, cache) picks the server for each request | the prediction drives a decision and learns from the measured result; this service predicts from the request and the model file only and never sees the real duration |
+
+What this project adds is small and specific: a benchmark measured and validated by hand (the slot
+layout finding, the noise floor), an honest split by request shape and by base model, and a
+quantified answer to "how many measurements does a new model need".  Two ideas from the work above
+that it does not have yet would be the next steps: the state of the server (queue, running requests)
+as an input, and feeding measured durations back to check the predictions.
 
 ## License
 

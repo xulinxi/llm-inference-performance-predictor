@@ -35,7 +35,10 @@ Parameters:
     Type: String
     Default: ""
     Description: >
-      "owner/name" of the GitHub repository whose workflow may deploy new images (retrain.yml).
+      The GitHub repository whose workflow may deploy new images (retrain.yml), as it appears in the
+      subject of its identity tokens, without the leading "repo:".  That is "owner/name" for older
+      repositories and "owner@id/name@id" for repositories with immutable subjects; read it with
+      gh api repos/OWNER/NAME/actions/oidc/customization/sub --jq .sub_claim_prefix
       Empty creates no deployment role.
   CreateGitHubOidcProvider:
     Type: String
